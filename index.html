@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>French tender finder</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--card:#fff;--ink:#14213d;--mute:#5a6580;--line:#dbe1ec;--blue:#1f4bd8;--blue-soft:#e8eefd;--on:#fff;
+  --red:#b4232a;--red-soft:#fde8e9;--amber:#8a5a00;--amber-soft:#fff3d6;--green:#1d6b3a;--green-soft:#e3f4e9;--shadow:0 1px 2px rgba(20,33,61,.06),0 2px 8px rgba(20,33,61,.05)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1524;--card:#18203a;--ink:#e8ecf6;--mute:#a3adc4;--line:#2d3757;--blue:#8aa5ff;--blue-soft:#222d52;--on:#0f1524;
+  --red:#ff9a9f;--red-soft:#3a1d26;--amber:#ffd27a;--amber-soft:#3a3020;--green:#8fe0aa;--green-soft:#1b3328;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:56rem;margin:0 auto;padding:1.5rem 1rem 3rem}
+header h1{margin:0;font-size:1.75rem;letter-spacing:-.01em}
+header p{margin:.35rem 0 0;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin:1.25rem 0 1rem;box-shadow:var(--shadow)}
+.search{display:flex;gap:.5rem}
+.search input{flex:1;font-size:1.05rem;padding:.7rem .9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.75rem;margin-top:.85rem}
+label{display:grid;gap:.3rem;font-size:.85rem;font-weight:600;color:var(--mute)}
+input,select,button{font:inherit;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+button{cursor:pointer}
+.primary{background:var(--blue);color:var(--on);border-color:var(--blue);font-weight:600;padding-inline:1.2rem}
+.ghost{background:none;border-color:transparent;color:var(--blue);font-weight:600;padding-inline:.4rem}
+.ghost:hover{text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.85rem}
+.chips span{font-size:.85rem;font-weight:600;color:var(--mute);margin-right:.2rem}
+.chip{border-radius:999px;padding:.3rem .8rem;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--blue);color:var(--on);border-color:var(--blue)}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin:.5rem 0}
+#status{margin:0;color:var(--mute)}
+#status strong{color:var(--ink)}
+.bar .right{display:flex;gap:.5rem;align-items:center}
+.bar select{padding:.4rem .6rem;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;margin:.65rem 0;box-shadow:var(--shadow)}
+.top{display:flex;gap:.75rem;justify-content:space-between;align-items:flex-start}
+.card h2{margin:0;font-size:1.05rem;line-height:1.35}
+.card h2 a{color:var(--ink);text-decoration:none}
+.card h2 a:hover{color:var(--blue);text-decoration:underline}
+.buyer{margin:.3rem 0 .6rem;color:var(--mute)}
+.badge{white-space:nowrap;border-radius:999px;padding:.2rem .65rem;font-size:.82rem;font-weight:700}
+.b-red{background:var(--red-soft);color:var(--red)}.b-amber{background:var(--amber-soft);color:var(--amber)}.b-green{background:var(--green-soft);color:var(--green)}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.tag.val{background:var(--blue-soft);color:var(--blue);font-weight:600}
+.tag.small{background:var(--green-soft);color:var(--green);font-weight:600}
+.tag.srcp{background:var(--amber-soft);color:var(--amber)}
+.tag{background:var(--blue-soft);color:var(--ink);border-radius:6px;padding:.1rem .5rem;font-size:.82rem}
+.foot{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;justify-content:space-between;align-items:center;margin-top:.7rem;font-size:.88rem;color:var(--mute)}
+.foot a{color:var(--blue);font-weight:600;text-decoration:none}
+.foot a:hover{text-decoration:underline}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:1.1rem;margin-bottom:.3rem}
+.skel{height:7.5rem;border-radius:12px;margin:.65rem 0;background:linear-gradient(90deg,var(--card) 25%,var(--line) 50%,var(--card) 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}}
+#more{display:block;margin:1rem auto;padding-inline:1.5rem}
+.err{background:var(--red-soft);color:var(--red);border-radius:10px;padding:.8rem 1rem;margin:.65rem 0}
+.err button{margin-left:.5rem}
+.foot .acts{display:flex;gap:.6rem;align-items:center}
+.dbtn{background:var(--blue-soft);border-color:transparent;color:var(--blue);font-weight:600;padding:.35rem .8rem;font-size:.88rem}
+.dbtn[aria-expanded=true]{background:var(--blue);color:var(--on)}
+.details{border-top:1px solid var(--line);margin-top:.9rem;padding-top:.9rem}
+.details h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:1.1rem 0 .45rem}
+.details h3:first-child{margin-top:0}
+.txt{white-space:pre-line;margin:0}
+.clamp{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.more-link{background:none;border:0;padding:.2rem 0;color:var(--blue);font-weight:600;font-size:.88rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.5rem}
+.fact{background:var(--bg);border-radius:8px;padding:.5rem .7rem}
+.fact small{display:block;color:var(--mute);font-size:.78rem}
+.fact b{font-weight:600;word-break:break-word}
+.lot{border:1px solid var(--line);border-radius:10px;padding:.75rem .9rem;margin:.5rem 0}
+.lot h4{margin:0 0 .3rem;font-size:.98rem}
+.lot .meta{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.85rem;color:var(--mute);margin:.4rem 0 0}
+.lot .meta a{color:var(--blue);font-weight:600;text-decoration:none}
+.cpv{display:inline-block;background:var(--blue-soft);border-radius:6px;padding:.05rem .45rem;font-size:.8rem;margin:.15rem .25rem 0 0}
+.crit{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+.crit:last-child{border:0}
+.crit b{white-space:nowrap}
+.docs{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.3rem}
+.docs a{display:inline-block;padding:.5rem .9rem;border-radius:8px;border:1px solid var(--line);color:var(--blue);font-weight:600;text-decoration:none;font-size:.9rem}
+.docs a.main{background:var(--blue);color:var(--on);border-color:var(--blue)}
+.note{font-size:.84rem;color:var(--mute);margin:.5rem 0 0}
+.sbtn{background:var(--green-soft);border-color:transparent;color:var(--green);font-weight:600;padding:.35rem .8rem;font-size:.88rem}
+.sbtn[aria-expanded=true]{background:var(--green);color:var(--on)}
+.supbox{border-top:1px solid var(--line);margin-top:.9rem;padding-top:.9rem}
+.supbox h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:1.1rem 0 .45rem}
+.supbox h3:first-child{margin-top:0}
+.prodchips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0 .5rem}
+.prodchips button{border-radius:999px;padding:.25rem .7rem;font-size:.85rem}
+.prodchips button[aria-pressed=true]{background:var(--blue);color:var(--on);border-color:var(--blue)}
+.term{display:flex;gap:.5rem}.term input{flex:1}
+.markets{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.75rem;margin-top:.6rem}
+.market{border:1px solid var(--line);border-radius:10px;padding:.7rem .85rem}
+.market b{display:block;margin-bottom:.4rem}
+.market a{display:inline-block;margin:.15rem .3rem .15rem 0;padding:.35rem .7rem;border-radius:8px;background:var(--blue-soft);color:var(--blue);font-weight:600;font-size:.88rem;text-decoration:none}
+.market a:hover{text-decoration:underline}
+.rfq{width:100%;min-height:15rem;font:inherit;font-size:.88rem;padding:.7rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.tips{margin:.2rem 0 0;padding-left:1.2rem;font-size:.9rem}
+.tips li{margin:.25rem 0}
+.qline{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;font-size:.82rem;margin-top:.5rem}
+.qline .lbl{font-weight:600;color:var(--mute);margin-right:.15rem}
+.qchip{border:1px solid var(--line);border-radius:6px;padding:.05rem .45rem;color:var(--ink)}
+.q-red{background:var(--red-soft);color:var(--red);border-color:transparent;font-weight:600}
+.q-amber{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.q-green{background:var(--green-soft);color:var(--green);border-color:transparent}
+.qbtn{background:var(--amber-soft);border-color:transparent;color:var(--amber);font-weight:600;padding:.35rem .8rem;font-size:.88rem}
+.qbtn[aria-expanded=true]{background:var(--amber);color:var(--on)}
+.qreq{border-left:3px solid var(--line);padding:.2rem 0 .2rem .7rem;margin:.45rem 0}
+.qreq b{display:block;font-size:.92rem}
+footer{margin-top:2rem;font-size:.82rem;color:var(--mute);text-align:center}
+footer a{color:var(--blue)}
+@media(max-width:34rem){.search{flex-direction:column}.top{flex-direction:column-reverse;gap:.4rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>French tender finder</h1>
+  <p>Find French public tenders that are still open for bids. Combines BOAMP, the official procurement bulletin, with buyers’ own tender platforms, where most small tenders are published. Everything is translated into English.</p>
+</header>
+
+<form class="panel" id="form" role="search">
+  <div class="search">
+    <input id="kw" type="search" placeholder="Search in English or French, e.g. cleaning, software, training" aria-label="Keyword">
+    <button class="primary" type="submit">Search</button>
+  </div>
+  <div class="grid">
+    <label>Category<select id="cat"><option value="">All categories</option></select></label>
+    <label>Contract type<select id="type"><option value="">All types</option><option value="SERVICES">Services</option><option value="FOURNITURES">Supplies</option><option value="TRAVAUX">Works</option></select></label>
+    <label>Department<select id="dep"><option value="">All of France</option></select></label>
+    <label>Tender value<select id="val" title="EU threshold: about €140,000–€216,000 for supplies and services, and €5.4 million for works">
+      <option value="">Any value</option>
+      <option value="small">Small: under €90,000</option>
+      <option value="medium">Medium: €90,000 to EU threshold</option>
+      <option value="large">Large: above EU threshold</option>
+    </select></label>
+    <label>Source<select id="src">
+      <option value="">All sources</option>
+      <option value="boamp">Official bulletin only (BOAMP)</option>
+      <option value="platforms">Buyer platforms only</option>
+    </select></label>
+  </div>
+  <div class="chips" role="group" aria-label="Deadline">
+    <span>Deadline:</span>
+    <button type="button" class="chip" data-days="">Any time</button>
+    <button type="button" class="chip" data-days="7">Within 7 days</button>
+    <button type="button" class="chip" data-days="14">Within 14 days</button>
+    <button type="button" class="chip" data-days="30">Within 30 days</button>
+    <button type="button" class="ghost" id="reset" style="margin-left:auto">Clear filters</button>
+  </div>
+</form>
+<p id="srcnote" class="note" style="margin:-.4rem 0 .6rem"></p>
+
+<div class="bar">
+  <p id="status" role="status" aria-live="polite">Loading…</p>
+  <div class="right">
+    <label style="display:flex;gap:.4rem;align-items:center">Sort
+      <select id="sort"><option value="dateparution desc">Newest first</option><option value="datelimitereponse asc">Deadline soonest</option></select>
+    </label>
+    <button id="csv" type="button" hidden>Download CSV</button>
+  </div>
+</div>
+<div id="list"></div>
+<button id="more" type="button" hidden>Show more results</button>
+
+<footer>Data: <a href="https://www.boamp.fr" target="_blank" rel="noopener">BOAMP</a> via the DILA open data portal, <a href="https://www.marches-publics.gouv.fr" target="_blank" rel="noopener">PLACE</a> and regional buyer platforms (public RSS feeds). Always check the full notice before you bid.</footer>
+</div>
+
+<script src="small_tenders_data.js"></script>
+<script>
+const API='https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records';
+const FIELDS='idweb,objet,nomacheteur,dateparution,datelimitereponse,code_departement,type_marche_facette,descripteur_libelle,procedure_libelle,type_procedure,famille,url_avis';
+const DEPS='01 Ain|02 Aisne|03 Allier|04 Alpes-de-Haute-Provence|05 Hautes-Alpes|06 Alpes-Maritimes|07 Ardèche|08 Ardennes|09 Ariège|10 Aube|11 Aude|12 Aveyron|13 Bouches-du-Rhône|14 Calvados|15 Cantal|16 Charente|17 Charente-Maritime|18 Cher|19 Corrèze|2A Corse-du-Sud|2B Haute-Corse|21 Côte-d\'Or|22 Côtes-d\'Armor|23 Creuse|24 Dordogne|25 Doubs|26 Drôme|27 Eure|28 Eure-et-Loir|29 Finistère|30 Gard|31 Haute-Garonne|32 Gers|33 Gironde|34 Hérault|35 Ille-et-Vilaine|36 Indre|37 Indre-et-Loire|38 Isère|39 Jura|40 Landes|41 Loir-et-Cher|42 Loire|43 Haute-Loire|44 Loire-Atlantique|45 Loiret|46 Lot|47 Lot-et-Garonne|48 Lozère|49 Maine-et-Loire|50 Manche|51 Marne|52 Haute-Marne|53 Mayenne|54 Meurthe-et-Moselle|55 Meuse|56 Morbihan|57 Moselle|58 Nièvre|59 Nord|60 Oise|61 Orne|62 Pas-de-Calais|63 Puy-de-Dôme|64 Pyrénées-Atlantiques|65 Hautes-Pyrénées|66 Pyrénées-Orientales|67 Bas-Rhin|68 Haut-Rhin|69 Rhône|70 Haute-Saône|71 Saône-et-Loire|72 Sarthe|73 Savoie|74 Haute-Savoie|75 Paris|76 Seine-Maritime|77 Seine-et-Marne|78 Yvelines|79 Deux-Sèvres|80 Somme|81 Tarn|82 Tarn-et-Garonne|83 Var|84 Vaucluse|85 Vendée|86 Vienne|87 Haute-Vienne|88 Vosges|89 Yonne|90 Territoire de Belfort|91 Essonne|92 Hauts-de-Seine|93 Seine-Saint-Denis|94 Val-de-Marne|95 Val-d\'Oise|971 Guadeloupe|972 Martinique|973 Guyane|974 La Réunion|976 Mayotte';
+const $=id=>document.getElementById(id);
+const CAT_EN={"Abonnement":"Subscriptions","Abris":"Shelters","Acier":"Steel","Aire d'accueil":"Traveller reception areas","Aire de jeux":"Playgrounds","Alarme":"Alarms","Alimentation en eau potable":"Drinking water supply","Aliments pour animaux":"Animal feed","Amiante":"Asbestos","Amiante (diagnostic)":"Asbestos survey","Amiante (désamiantage)":"Asbestos removal","Amiante, diagnostic":"Asbestos survey","Amiante, désamiantage":"Asbestos removal","Analyses médicales":"Medical tests","Analyses médicales, biologiques":"Medical & biological tests","Animaux":"Animals","Antenne":"Antennas","Antipollution (équipement)":"Anti-pollution equipment","Appareil élévateur":"Lifting equipment","Armement":"Weapons","Arrosage":"Watering","Articles de bureau et articles scolaires":"Office & school supplies","Articles funéraires":"Funeral supplies","Articles funéraires, cercueil":"Funeral supplies & coffins","Articles à usage unique":"Disposable items","Ascenseur":"Lifts / elevators","Assainissement":"Sanitation & sewerage","Assistance juridique":"Legal assistance","Assistance technique":"Technical assistance","Assistance à maîtrise d'ouvrage":"Project owner assistance (AMO)","Assurance":"Insurance","Audiovisuel":"Audiovisual","Audit":"Audit","Autocommutateur":"Telephone switchboards (PABX)","Automate":"Automated machines & PLCs","Automatisation":"Automation","Aéronautique":"Aeronautics","Banc d'essais":"Test benches","Bardage":"Cladding","Barquettes alimentaires":"Food trays","Barrage":"Dams","Bassin, étang":"Ponds & basins","Benne":"Skips & dumpsters","Berge":"Riverbanks","Blanchissage":"Laundry services","Blanchisserie (matériel)":"Laundry equipment","Bois":"Wood & timber","Boisson":"Beverages","Boîtes aux lettres":"Letterboxes","Busage":"Culverts & pipe laying","Bâche":"Tarpaulins","Bâtiment":"Buildings","Bâtiments modulaires":"Modular buildings","Cabine de peinture":"Paint booths","Canalisations":"Pipelines","Candélabre":"Lamp posts","Caoutchouc":"Rubber","Captage":"Water catchment","Carburant et combustible":"Fuel","Carburant, hydrocarbure":"Fuel & hydrocarbons","Carrelage":"Tiling","Carte magnétique":"Magnetic cards","Carte magnétique, carte à puce":"Magnetic & smart cards","Carton":"Cardboard","Cd, DVD":"CDs & DVDs","Cercueils":"Coffins","Chambre froide":"Cold rooms","Charpente":"Roof framing & carpentry","Chaudronnerie":"Boilermaking & sheet metal","Chauffage (exploitation)":"Heating (operation)","Chauffage (exploitation, entretien)":"Heating (operation & maintenance)","Chauffage (fourniture)":"Heating (supply)","Chauffage (matériel)":"Heating equipment","Chauffage (travaux)":"Heating (works)","Chaussures ou articles chaussants":"Footwear","Chèque cadeau":"Gift vouchers","Cimetière":"Cemeteries","Climatisation":"Air conditioning","Clocher":"Bell towers","Cloison, faux plafond":"Partitions & suspended ceilings","Clôture":"Fencing","Colis":"Parcels","Collecte sélective":"Selective waste collection","Combustible":"Heating fuel","Composteur":"Composters","Compteur d'eau":"Water meters","Concession (services restauration)":"Catering concession","Conditionnement":"Packaging","Consommable informatique":"IT consumables","Consommables informatiques":"IT consumables","Consommables médicaux":"Medical consumables","Construction navale":"Shipbuilding","Conteneur":"Containers","Conteneur, poubelles":"Containers & bins","Contrôle d'accès":"Access control","Contrôle technique":"Technical inspection","Couches":"Nappies / diapers","Couverture":"Roofing","Crédit-bail":"Leasing","Cuir":"Leather","Cuisine (équipement)":"Kitchen equipment","Curage":"Drain cleaning","Câblage":"Cabling","Denrées alimentaires":"Food products","Digue":"Dykes & levees","Disque, disquette":"Disks","Diététique":"Dietetics","Dragage":"Dredging","Drainage":"Drainage","Droguerie":"Household goods","Décharge":"Landfill","Déchets":"Waste","Déchets non ménagers (prestations)":"Non-household waste services","Déchetterie":"Recycling centres","Déchetterie (exploitation)":"Recycling centres (operation)","Déchetterie (travaux)":"Recycling centres (works)","Déclencheur d'avalanche":"Avalanche triggering","Déclencheur d'avalanche/explosif":"Avalanche triggering & explosives","Décoration (travaux)":"Decoration works","Délégation de service public":"Public service concession","Dématérialisation":"Digitisation & paperless services","Démolition":"Demolition","Déménagement":"Removals & moving","Déneigement":"Snow clearing","Dépollution":"Decontamination","Dératisation, désinsectisation":"Pest control","Détection incendie":"Fire detection","Echafaudage":"Scaffolding","Eclairage public":"Street lighting","Ecluse":"Waterway locks","Edition":"Publishing","Electricité":"Electricity","Electricité (travaux)":"Electrical works","Electricité, gaz (fourniture)":"Electricity & gas supply","Electrification rurale":"Rural electrification","Electromécanique":"Electromechanics","Electroménager":"Household appliances","Enneigement artificiel":"Artificial snowmaking","Enrochements":"Rock armour","Eolienne":"Wind turbines","Equarrissage":"Carcass disposal","Equipement de piscine":"Swimming pool equipment","Equipement hydraulique":"Hydraulic equipment","Equipement industriel":"Industrial equipment","Equipement muséographique":"Museum equipment","Equipement sportif":"Sports equipment","Equipement thermique":"Thermal equipment","Equipements spécialisés":"Specialised equipment","Espaces verts":"Green spaces & landscaping","Etanchéité":"Waterproofing","Etude":"Studies","Etudes":"Studies","Evénementiel":"Events","Expertise comptable":"Accounting","Extincteur":"Fire extinguishers","Falaise":"Cliffs","Ferronnerie":"Ironwork","Feu d'artifice":"Fireworks","Fibre optique":"Fibre optics","Film":"Film","Film plastique":"Plastic film","Fluides médicaux":"Medical fluids","Fondations spéciales":"Special foundations","Fonderie":"Foundry","Fontaine":"Fountains","Fontainerie":"Water fittings","Forage":"Drilling & boreholes","Formation":"Training","Fouille archéologique":"Archaeological excavation","Fourniture d'électricité / gaz":"Electricity & gas supply","Fourrière":"Vehicle pound & towing","Gardiennage":"Security guarding","Gaz divers":"Various gases","Gaz médicaux":"Medical gases","Glissières de sécurité":"Crash barriers","Gouttières":"Gutters","Gros oeuvre":"Structural works","Groupe électrogène":"Generators","Génie civil":"Civil engineering","Géothermie":"Geothermal energy","Habillement":"Clothing","Horodateur":"Parking meters","Houille, lignite et tourbe":"Coal, lignite & peat","Hydraulique agricole":"Agricultural water management","Hydrocarbures naturels":"Natural hydrocarbons","Hygiène (articles)":"Hygiene products","Illumination":"Festive lighting","Implants":"Implants","Impression":"Printing","Imprimés":"Printed matter","Informatique (assistance)":"IT support","Informatique (maintenance serveurs et réseaux)":"IT server & network maintenance","Informatique (matériel)":"IT hardware","Informatique (prestations de services)":"IT services","Ingénierie":"Engineering","Insignes":"Badges & insignia","Installation portuaire":"Port facilities","Instruments de musique":"Musical instruments","Internet":"Internet","Interphone":"Intercoms","Irrigation":"Irrigation","Isolation":"Insulation","Jeux, jouets":"Games & toys","Laboratoire (fourniture)":"Laboratory supplies","Laboratoire (matériel)":"Laboratory equipment","Lagunage":"Lagoon wastewater treatment","Literie":"Bedding","Livres":"Books","Location":"Rental","Location (matériels)":"Equipment rental","Logiciel":"Software","Lubrifiant":"Lubricants","Lubrifiants":"Lubricants","Machines-outils":"Machine tools","Maintenance":"Maintenance","Manutention":"Handling","Matériaux de construction":"Construction materials","Matériaux routiers":"Road materials","Matériel agricole":"Agricultural equipment","Matériel agricole / matériel horticole":"Agricultural & horticultural equipment","Matériel agricole, horticole":"Agricultural & horticultural equipment","Matériel d'imprimerie":"Printing equipment","Matériel de bureau":"Office equipment","Matériel de manutention":"Handling equipment","Matériel de précision":"Precision equipment","Matériel de puériculture":"Childcare equipment","Matériel de secours et d'incendie":"Rescue & fire equipment","Matériel de stérilisation":"Sterilisation equipment","Matériel de sécurité":"Safety equipment","Matériel de transmission":"Transmission equipment","Matériel de travaux publics":"Public works equipment","Matériel de téléphonie":"Telephone equipment","Matériel dentaire":"Dental equipment","Matériel didactique":"Teaching materials","Matériel ferroviaire":"Railway equipment","Matériel médical":"Medical equipment","Matériel phonique":"Sound equipment","Matériel photographique et cinématographique":"Photo & film equipment","Matériel robinetterie":"Taps & valves","Matériel scénique":"Stage equipment","Matériel électrique":"Electrical equipment","Matériel électronique":"Electronic equipment","Matériel électronique médical":"Medical electronic equipment","Maçonnerie":"Masonry","Maîtrise d'oeuvre":"Project management & design (MOE)","Menuiserie":"Joinery","Microfiches":"Microfiche","Microfilmage":"Microfilming","Minerais métalliques":"Metal ores","Minéraux divers":"Various minerals","Miroiterie":"Mirrors & glazing","Mise à disposition de personnel":"Staff provision & temping","Mission d'ordonnancement, pilotage, coordination (OPC)":"Scheduling & site coordination (OPC)","Mission de coordination":"Coordination services","Mobilier":"Furniture","Mobilier extérieur":"Outdoor furniture","Mobilier urbain":"Street furniture","Monuments historiques":"Historic monuments","Mur antibruit":"Noise barriers","Mur de soutènement":"Retaining walls","Mécanique":"Mechanics","Métallerie":"Metalwork","Métallurgie":"Metallurgy","Métaux précieux":"Precious metals","Nettoyage de locaux":"Building cleaning","Nettoyage urbain":"Street cleaning","Non-tissés":"Nonwovens","Numérisation":"Digitisation & scanning","Objet publicitaire":"Promotional items","Occultation":"Blinds & shading","Oeuvre d'art":"Artworks","Onduleur":"UPS & inverters","Optique":"Optics","Ordures ménagères (prestations)":"Household waste services","Orgue":"Pipe organs","Outillage":"Tools","Ouvrage d'art":"Bridges & structures","Ouvrage d'infrastructure":"Infrastructure works","Ouvrage hydraulique":"Hydraulic structures","Ouvrage métallique":"Steel structures","Palplanches":"Sheet piling","Panneaux":"Signs & panels","Papeterie":"Stationery","Paratonnerre":"Lightning conductors","Passe à poissons":"Fish passes","Passerelle":"Footbridges","Peinture (fourniture)":"Paint (supply)","Peinture (travaux)":"Painting works","Photovoltaïque":"Solar photovoltaic","Piscine":"Swimming pools","Pièces détachées":"Spare parts","Plage":"Beaches","Plancher technique":"Raised floors","Plastique":"Plastics","Plomberie":"Plumbing","Plomberie (travaux)":"Plumbing works","Plâtrerie":"Plastering","Pneumatiques":"Tyres","Pompes":"Pumps","Porte automatique":"Automatic doors","Porte automatique, portail":"Automatic doors & gates","Poteaux d'incendie":"Fire hydrants","Prestation hotelière":"Hotel services","Prestations de services":"General services","Produits chimiques":"Chemicals","Produits d'entretien":"Cleaning products","Produits de l'agriculture":"Agricultural products","Produits de récupération":"Recycled products","Produits des industries diverses":"Miscellaneous industrial products","Produits pharmaceutiques":"Pharmaceuticals","Produits radioactifs":"Radioactive products","Produits travail des métaux":"Metalworking products","Progiciel":"Software packages","Protection, chutes de pierres":"Rockfall protection","Prothèses":"Prostheses","Publicité":"Advertising","Publicité, Communication":"Advertising & communication","Quincaillerie (articles)":"Hardware & ironmongery","Radar":"Radar","Radiologie (matériel)":"Radiology equipment","Radiologie (produits)":"Radiology products","Ramonage":"Chimney sweeping","Ravalement":"Facade renovation","Rayonnage":"Shelving","Reliure":"Bookbinding","Remembrement (travaux connexes)":"Land consolidation works","Repas":"Meals","Repas, traiteur":"Meals & catering","Reprographie":"Reprographics & copying","Restauration collective":"Institutional catering","Revêtements de sols":"Floor coverings","Revêtements muraux":"Wall coverings","Rivières, ruisseaux":"Rivers & streams","Rivières/ruisseaux":"Rivers & streams","Robinetterie (matériel)":"Taps & valves","Routage":"Mailing services","Réactifs":"Reagents","Réseaux divers":"Utility networks","Réservoir":"Tanks & reservoirs","Sacs":"Bags","Sanitaire":"Sanitary facilities","Sel de déneigement":"De-icing salt","Serre":"Greenhouses","Serrurerie":"Locksmithing","Signalisation":"Road signs & markings","Signalétique":"Signage & wayfinding","Site internet":"Websites","Sondage":"Surveys & drilling","Sondage (enquête)":"Surveys & polls","Sondage (travaux)":"Test drilling","Sondage, enquête":"Surveys & polls","Sonorisation":"Sound systems","Spectacle":"Shows & performances","Stand":"Exhibition stands","Station d'épuration":"Wastewater treatment plants","Station d'épuration (exploitation)":"Wastewater plants (operation)","Station d'épuration (travaux)":"Wastewater plants (works)","Station de pompage":"Pumping stations","Station de refoulement":"Sewage pumping stations","Station de relevage":"Lifting stations","Stimulateurs cardiaques":"Pacemakers","Surgelés":"Frozen food","Surveillance":"Surveillance","Sécurité incendie":"Fire safety","Tabac":"Tobacco","Tente":"Tents","Terrain de sport":"Sports grounds","Terrasse":"Terraces","Terrassement":"Earthworks","Textile":"Textiles","Titres de transport":"Transport tickets","Titres restaurant":"Meal vouchers","Topographie":"Land surveying","Tous corps d'état":"All trades (general contracting)","Transformateur":"Transformers","Transport":"Transport","Travaux agricoles":"Agricultural works","Travaux d'électricité":"Electrical works","Travaux dans l'eau":"Works in water","Travaux de sondage":"Test drilling","Travaux de viabilité":"Site servicing works","Travaux forestiers":"Forestry works","Travaux sous-marins":"Underwater works","Télécabines, télésièges, téléskis":"Ski lifts & cable cars","Télécommunications":"Telecommunications","Télégestion":"Remote management","Téléphone":"Telephone","Télésurveillance":"Remote monitoring","Télévision":"Television","Vaisselle":"Tableware","Ventilation":"Ventilation","Verre":"Glass","Vidéo":"Video","Vidéo, cinéma":"Video & cinema","Vitraux":"Stained glass","Vitrerie":"Glazing","Voies ferrées":"Railway tracks","Voirie":"Roads","Voirie et réseaux divers":"Roads & utility networks (VRD)","Voyage":"Travel","Végétaux":"Plants","Véhicules":"Vehicles","Véhicules (acquisition)":"Vehicles (purchase)","Véhicules (location)":"Vehicles (rental)","Zinguerie":"Zinc roofing","explosif":"Explosives","fournitures scolaires":"School supplies"};
+const catEn=s=>CAT_EN[s]||s;
+const TYPE_EN={Fournitures:'Supplies',Services:'Services',Travaux:'Works'};
+const PROC_EN={'Procédure Adaptée':'Simplified procedure (MAPA)','Procédure Ouverte':'Open procedure','Procédure Restreinte':'Restricted procedure','Procédure Négociée':'Negotiated procedure','Procédure Partenariat innovation':'Innovation partnership','Procédure NC':''};
+const procEn=s=>s in PROC_EN?PROC_EN[s]:(s||'');
+let CAT_GROUPS=new Map(); // English label -> French labels
+
+/* ---------- Translation (French -> English) ----------
+   Texts are batched into a few requests, cached, and each request is retried, because the free endpoint
+   sometimes drops a request. */
+const GT='https://translate.googleapis.com/translate_a/t?client=gtx';
+const trCache=new Map();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let trActive=0;const trQueue=[];
+async function gtxBatch(texts,sl,tl){
+  while(trActive>=2)await new Promise(r=>trQueue.push(r));
+  trActive++;
+  try{
+    const body=new URLSearchParams();texts.forEach(t=>body.append('q',t));
+    for(let attempt=0;;attempt++){
+      try{
+        const res=await fetch(`${GT}&sl=${sl}&tl=${tl}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body});
+        if(!res.ok)throw new Error('translation failed '+res.status);
+        let out=await res.json();
+        if(!Array.isArray(out))out=[out];
+        out=out.map(x=>Array.isArray(x)?x[0]:x);
+        if(out.length!==texts.length)throw new Error('translation mismatch');
+        return out;
+      }catch(e){if(attempt>=3)throw e;await sleep(500*2**attempt)}
+    }
+  }finally{trActive--;trQueue.shift()?.()}
+}
+// Translate a list of texts (any length). Returns translations in the same order; on failure keeps the original.
+async function trMany(texts,sl='fr',tl='en'){
+  const key=t=>sl+'|'+tl+'|'+t;
+  const pieces=new Set();
+  const split=t=>{ // long texts are cut at line breaks into ~3000-char pieces
+    if(t.length<=3000)return[t];
+    const out=[];let cur='';
+    for(const part of t.split(/(\n+)/)){if(cur&&(cur+part).length>3000){out.push(cur);cur=''}cur+=part}
+    if(cur)out.push(cur);return out;
+  };
+  const plan=texts.map(t=>(!t||!/\p{L}/u.test(t))?null:split(t));
+  plan.forEach(ps=>ps&&ps.forEach(x=>{if(x.trim()&&!trCache.has(key(x)))pieces.add(x)}));
+  const todo=[...pieces],jobs=[];let failed=0;
+  for(let i=0;i<todo.length;){
+    const chunk=[];let len=0;
+    while(i<todo.length&&(!chunk.length||len+todo[i].length<4000)){chunk.push(todo[i]);len+=todo[i].length;i++}
+    jobs.push(gtxBatch(chunk,sl,tl).then(out=>chunk.forEach((x,j)=>trCache.set(key(x),out[j])),()=>{failed++}));
+  }
+  await Promise.all(jobs);
+  const result=texts.map((t,i)=>plan[i]?plan[i].map(x=>x.trim()?(trCache.get(key(x))??x):x).join(''):t);
+  result.failed=failed;
+  return result;
+}
+const trText=async(t,sl,tl)=>(await trMany([t],sl,tl))[0];
+const trLines=arr=>trMany(arr);
+const store={get(k){try{return localStorage.getItem('tf_'+k)||''}catch(e){return''}},set(k,v){try{localStorage.setItem('tf_'+k,v)}catch(e){}}};
+const depName={};
+DEPS.split('|').forEach(s=>{const c=s.slice(0,s.indexOf(' '));depName[c]=s.slice(c.length+1);$('dep').add(new Option(s.replace(' ',' – '),c))});
+
+let rows=[],where='',total=0,run=0,days='';
+
+// Restore last search
+$('kw').value=store.get('kw');$('type').value=store.get('type');$('dep').value=store.get('dep');
+$('sort').value=store.get('sort')||'dateparution desc';$('val').value=store.get('val');$('src').value=store.get('src');
+if(store.get('src')==='small'){$('src').value='';$('val').value='small'}days=store.get('days');
+function paintChips(){document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.days===days))}
+paintChips();
+
+async function loadCategories(){
+  try{
+    const p=new URLSearchParams({select:'count(*) as n',where:"nature='APPEL_OFFRE' and datelimitereponse>now()",group_by:'descripteur_libelle',limit:1000});
+    const res=await fetch(API+'?'+p);
+    if(!res.ok)throw new Error(res.status);
+    const list=(await res.json()).results.filter(r=>r.descripteur_libelle);
+    const groups=new Map();
+    list.forEach(r=>{const en=catEn(r.descripteur_libelle);const g=groups.get(en)||{fr:[],n:0};g.fr.push(r.descripteur_libelle);g.n+=r.n;groups.set(en,g)});
+    CAT_GROUPS=groups;
+    [...groups].sort((a,b)=>a[0].localeCompare(b[0],'en')).forEach(([en,g])=>$('cat').add(new Option(`${en} (${g.n})`,en)));
+    const c=store.get('cat');
+    if(c&&groups.has(c)){$('cat').value=c;return true}
+  }catch(e){
+    $('cat').options[0].text='All categories (list unavailable)';
+  }
+  return false;
+}
+
+const esc=s=>s.replace(/(["\\])/g,'\\$1');
+async function buildWhere(){
+  const parts=["nature='APPEL_OFFRE'",'datelimitereponse>now()'];
+  if(days)parts.push(`datelimitereponse<now(days=${+days})`);
+  const kw=$('kw').value.trim();kwTerms=[];
+  const band={small:'MAPA',medium:'FNS',large:'JOUE'}[$('val').value];
+  if(band)parts.push(`famille="${band}"`);
+  if(kw){
+    // Notices are in French: also search for the French translation of an English keyword
+    const terms=[kw];
+    try{const fr=(await trText(kw,'auto','fr')).trim();if(fr&&fr.toLowerCase()!==kw.toLowerCase())terms.push(fr)}catch(e){}
+    kwTerms=terms;
+    parts.push('('+terms.flatMap(t=>[`search(objet,"${esc(t)}")`,`search(nomacheteur,"${esc(t)}")`]).join(' or ')+')');
+  }
+  const cat=$('cat').value;
+  if(cat)parts.push('('+(CAT_GROUPS.get(cat)?.fr||[cat]).map(f=>`descripteur_libelle="${esc(f)}"`).join(' or ')+')');
+  if($('type').value)parts.push(`type_marche="${$('type').value}"`);
+  if($('dep').value)parts.push(`code_departement="${$('dep').value}"`);
+  return parts.join(' and ');
+}
+
+const link=r=>r.url_avis||'https://www.boamp.fr/pages/avis/?q=idweb:'+r.idweb;
+const fmt=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'not given';
+const daysLeft=r=>Math.ceil((new Date(r.datelimitereponse)-Date.now())/864e5);
+const list=v=>[].concat(v||[]);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+function card(r){
+  const c=el('article','card');
+  const left=daysLeft(r);
+  const badge=el('span','badge '+(left<=7?'b-red':left<=14?'b-amber':'b-green'),
+    left<=0?'Closes today':left===1?'1 day left':`${left} days left`);
+  const h=el('h2');const a=el('a',null,r.objet_en||r.objet||'Untitled notice');
+  a.href=link(r);a.target='_blank';a.rel='noopener';h.append(a);
+  const top=el('div','top');top.append(h,badge);
+  const buyer=el('p','buyer',r.nomacheteur||'Buyer not given');
+  const tags=el('div','tags');
+  const vt=el('span','tag val',BAND_OF[r.famille]?'Value: '+VAL_LABEL[BAND_OF[r.famille]]:'Value: not published');tags.append(vt);r._valTag=vt;
+  if(r._qual?.value)vt.textContent='Est. value: '+r._qual.value;
+  if(r.type_procedure==='PROCEDURE_ADAPTE'||r.famille==='MAPA')tags.append(el('span','tag small','Small tender'));
+  [...list(r.type_marche_facette).map(t=>TYPE_EN[t]||t),...new Set(list(r.descripteur_libelle).map(catEn)),
+   ...list(r.code_departement).map(d=>depName[d]?`${d} ${depName[d]}`:`Dept ${d}`)]
+   .forEach(t=>tags.append(el('span','tag',t)));
+  const foot=el('div','foot');
+  foot.append(el('span',null,`Deadline ${fmt(r.datelimitereponse)} · Published ${fmt(r.dateparution)}${procEn(r.procedure_libelle)?' · '+procEn(r.procedure_libelle):''}`));
+  const acts=el('div','acts');
+  const db=el('button','dbtn','Details ▾');db.type='button';db.setAttribute('aria-expanded','false');
+  const v=el('a',null,'View notice ↗');v.href=link(r);v.target='_blank';v.rel='noopener';
+  const sb=supplierButton('b',r),qb=qualButton('b',r);
+  acts.append(db,qb.btn,sb.btn,v);foot.append(acts);
+  const ql=el('div','qline');r._qline=ql;fillQline('b',r);
+  const box=el('div','details');box.hidden=true;
+  db.onclick=()=>{
+    const open=box.hidden;box.hidden=!open;
+    db.setAttribute('aria-expanded',open);db.textContent=open?'Hide details ▴':'Details ▾';
+    if(open&&!box.dataset.loaded)showDetails(r,box);
+  };
+  c.append(top,buyer,tags,ql,foot,box,qb.box,sb.box);
+  return c;
+}
+
+/* ---------- Details: read the full published notice ---------- */
+const CPV={'03':'Agricultural, farming, fishing & forestry products','09':'Fuel, petroleum products & energy','14':'Mining & basic metals','15':'Food & beverages','16':'Agricultural machinery','18':'Clothing, footwear & accessories','19':'Leather, textiles, plastic & rubber materials','22':'Printed matter','24':'Chemical products','30':'Office & computer equipment','31':'Electrical equipment & lighting','32':'Radio, TV & telecom equipment','33':'Medical equipment & pharmaceuticals','34':'Vehicles & transport equipment','35':'Security, fire-fighting & defence equipment','37':'Sports goods, games, toys & instruments','38':'Laboratory, optical & precision equipment','39':'Furniture, appliances & cleaning products','41':'Water','42':'Industrial machinery','43':'Mining & construction machinery','44':'Construction materials & structures','45':'Construction work','48':'Software','50':'Repair & maintenance services','51':'Installation services','55':'Hotel, catering & restaurant services','60':'Transport services','63':'Transport support & travel services','64':'Postal & telecom services','65':'Public utilities','66':'Financial & insurance services','70':'Real estate services','71':'Architecture & engineering services','72':'IT services','73':'Research & development','75':'Public administration services','76':'Oil & gas services','77':'Agricultural, forestry & landscaping services','79':'Business services (consulting, legal, marketing, printing, security)','80':'Education & training','85':'Health & social services','90':'Waste, cleaning & environmental services','92':'Recreation, culture & sport services','98':'Other community & personal services'};
+const arr=v=>v==null?[]:Array.isArray(v)?v:[v];
+const T=v=>v==null?'':typeof v==='object'?(v['#text']??''):String(v);
+function deep(o,key,out=[]){ // every value stored under `key`, at any depth
+  if(o&&typeof o==='object'){
+    if(Array.isArray(o))o.forEach(x=>deep(x,key,out));
+    else for(const k in o){if(k===key)out.push(...arr(o[k]));deep(o[k],key,out)}
+  }
+  return out;
+}
+const first=(o,...keys)=>{for(const k of keys){const v=deep(o,k).map(T).find(s=>s.trim());if(v)return v.trim()}return ''};
+const money=(v,cur='EUR')=>{const n=+v;return n>0?n.toLocaleString('en-GB',{style:'currency',currency:cur||'EUR',maximumFractionDigits:0}):''};
+const UNITS={MONTH:'months',DAY:'days',YEAR:'years',WEEK:'weeks'};
+const dur=m=>m&&T(m)?`${T(m)} ${UNITS[m['@unitCode']]||m['@unitCode']||''}`.trim():'';
+const cpvCodes=o=>[...new Set(deep(o,'cbc:ItemClassificationCode').concat(deep(o,'classPrincipale')).map(T).filter(Boolean))];
+
+function parseEforms(cn){
+  const pp=cn['cac:ProcurementProject']||{};
+  const lots=arr(cn['cac:ProcurementProjectLot']).map(l=>{
+    const p=l['cac:ProcurementProject']||{};
+    const q=p['cbc:EstimatedOverallContractQuantity'];
+    const amt=deep(p,'cbc:EstimatedOverallContractAmount')[0];
+    const max=deep(p,'efbc:FrameworkMaximumAmount')[0];
+    return{
+      id:T(l['cbc:ID']).replace(/^LOT-0*/,'Lot '),
+      name:T(p['cbc:Name']),desc:T(p['cbc:Description']),note:T(p['cbc:Note']),
+      cpv:cpvCodes(p),
+      qty:q?`${T(q)} ${q['@unitCode']||''}`.trim():'',
+      value:amt?money(T(amt),amt['@currencyID']):max?money(T(max),max['@currencyID'])+' (max)':'',
+      duration:dur(deep(p,'cbc:DurationMeasure')[0]),
+      place:first(p,'cbc:CityName'),
+      criteria:deep(l,'cac:SubordinateAwardingCriterion').map(c=>({
+        name:T(c['cbc:Name'])||T(c['cbc:Description'])||T(c['cbc:AwardingCriterionTypeCode']),
+        detail:T(c['cbc:Name'])?T(c['cbc:Description']):'',
+        weight:first(c,'efbc:ParameterNumeric')})),
+      docs:deep(l,'cbc:URI').map(T),
+      selection:deep(l,'efac:SelectionCriteria').map(s=>T(s['cbc:Description'])).filter(Boolean),
+      variants:T(deep(l,'cbc:VariantConstraintCode')[0])
+    };
+  });
+  const amt=deep(pp,'cbc:EstimatedOverallContractAmount')[0],max=deep(pp,'efbc:FrameworkMaximumAmount')[0];
+  const contact=deep(cn,'cac:Contact')[0]||{};
+  return{
+    title:T(pp['cbc:Name']),desc:T(pp['cbc:Description']),note:T(pp['cbc:Note']),cpv:cpvCodes(pp),
+    value:amt?money(T(amt),amt['@currencyID']):'',maxValue:max?money(T(max),max['@currencyID']):'',
+    duration:lots.length===1?lots[0].duration:'',place:first(pp,'cbc:CityName','cbc:Region'),lots,
+    criteria:lots.length===1?lots[0].criteria:[],selection:[...new Set(lots.flatMap(l=>l.selection))],
+    variants:lots.length===1?lots[0].variants:'',
+    contact:{name:'',email:T(contact['cbc:ElectronicMail']),phone:T(contact['cbc:Telephone'])},
+    docs:[...new Set(lots.flatMap(l=>l.docs).concat(deep(cn,'cbc:BuyerProfileURI').map(T)))]
+  };
+}
+
+function parseOther(d){ // FNSimple, MAPA, DSP and older formats
+  const lots=deep(d,'lot').filter(l=>l&&typeof l==='object').map((l,i)=>{
+    const name=T(l.intituleLot)||T(l.description);
+    const v=deep(l,'estimationValeur')[0];
+    return{id:T(l.numLot)?'Lot '+T(l.numLot):'',name,desc:T(l.intituleLot)?T(l.description):'',cpv:cpvCodes(l),
+      value:v?money(T(v.valeur),v['@devise']):'',place:T(l.lieuExecutionLivraison),qty:T(l.quantite||''),duration:'',criteria:[]};
+  });
+  const v=deep(d,'valeurEstimee')[0]||deep(d,'estimationValeurTotal')[0];
+  const crit=[].concat(deep(d,'criteresAttrib'),deep(d,'critere'),deep(d,'critereCDC')).map(T).filter(s=>s.trim());
+  const months=first(d,'dureeMois','nbMois');
+  return{
+    title:first(d,'intitule','titreMarche','objet'),
+    desc:first(d,'description','principales'),note:'',
+    cpv:(()=>{const all=cpvCodes(d),inLots=new Set(lots.flatMap(l=>l.cpv)),main=all.filter(c=>!inLots.has(c));return(main.length?main:all.slice(0,1)).slice(0,6)})(),
+    value:v?(money(T(v.valeur),v['@devise'])||[money(T(v.fourchette?.valeurBasse)),money(T(v.fourchette?.valeurHaute))].filter(Boolean).join(' – ')):'',
+    maxValue:'',duration:months?months+' months':'',place:first(d,'lieuExecution'),lots,
+    criteria:crit.map(c=>({name:c,detail:'',weight:''})),
+    selection:['capaciteTech','capaciteEcoFin','capaciteExercice','capaTechInfo','capaEcoFiInfo'].map(k=>first(d,k)).filter(s=>s&&!/^se r[ée]f[ée]rer/i.test(s)),
+    variants:deep(d,'variantes').some(x=>x&&'oui' in x)?'allowed':'',
+    extra:[first(d,'autresInformComplementaire','infoCompl','infosSup'),first(d,'visiteDetail')].filter(Boolean),
+    contact:{name:first(d,'nomContact'),email:first(d,'adresseMailContact','mel'),phone:first(d,'telContact','tel')},
+    docs:[...new Set(['urlDocConsul','urlDocument','urlProfilAch','urlParticipation','url'].flatMap(k=>deep(d,k).map(T)).filter(u=>/^https?:/i.test(u)))]
+  };
+}
+
+function longText(s){
+  const wrap=el('div');const p=el('p','txt',s);wrap.append(p);
+  if(s.length>500){
+    p.classList.add('clamp');const b=el('button','more-link','Read more');b.type='button';
+    b.onclick=()=>{const c=p.classList.toggle('clamp');b.textContent=c?'Read more':'Show less'};
+    wrap.append(b);
+  }
+  return wrap;
+}
+const cpvTag=c=>el('span','cpv',`${c} · ${CPV[c.slice(0,2)]||'Other'}`);
+const imgLink=name=>{
+  const a=el('a',null,'🖼 Example images ↗');
+  a.href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(name.replace(/^\s*lot\s*n?°?\s*\d+\s*[-:–.]?\s*/i,'').slice(0,120));
+  a.target='_blank';a.rel='noopener';a.title='Web image search for this item. These are examples, not photos from the tender.';
+  return a;
+};
+
+function getNotice(r){ // full BOAMP notice, parsed and translated once, shared by Details and Find suppliers
+  if(!r._notice)r._notice=(async()=>{
+    let raw=r._raw;
+    if(!raw){
+      const p=new URLSearchParams({select:'donnees',where:`idweb="${String(r.idweb).replace(/"/g,'')}"`,limit:1});
+      const res=await fetch(API+'?'+p);
+      if(!res.ok)throw new Error(res.status);
+      raw=r._raw=(await res.json()).results[0]?.donnees;
+    }
+    if(!raw)throw new Error('empty');
+    const d=JSON.parse(raw);
+    const cn=d.EFORMS&&Object.values(d.EFORMS)[0];
+    const n=cn?parseEforms(cn):parseOther(d);
+    n.translated=await translateDetails(n);
+    return n;
+  })().catch(e=>{r._notice=null;throw e});
+  return r._notice;
+}
+async function showDetails(r,box){
+  box.textContent='';box.append(el('div','skel'));
+  try{
+    const n=await getNotice(r);
+    renderDetails(r,box,n);
+    box.dataset.loaded='1';
+  }catch(e){
+    box.textContent='';
+    const err=el('div','err','Could not load the full notice.');
+    const b=el('button',null,'Try again');b.type='button';b.onclick=()=>showDetails(r,box);
+    err.append(b);box.append(err);
+  }
+}
+
+async function translateDetails(n){
+  const refs=[];
+  const add=(o,k)=>{if(o&&typeof o[k]==='string'&&o[k].trim()&&!['price','quality','cost'].includes(o[k]))refs.push([o,k])};
+  ['title','desc','note'].forEach(k=>add(n,k));
+  n.lots.forEach(l=>['name','desc','note'].forEach(k=>add(l,k)));
+  new Set([...n.criteria,...n.lots.flatMap(l=>l.criteria||[])]).forEach(c=>{add(c,'name');add(c,'detail')});
+  ['selection','extra'].forEach(k=>(n[k]||[]).forEach((_,i)=>add(n[k],i)));
+  const out=await trSafe(refs.map(([o,k])=>o[k]));
+  refs.forEach(([o,k],i)=>{o[k]=out[i]});
+  return out.failed===0;
+}
+
+// Translate while protecting emails and links, and use "lot" (the tender term) instead of "batch"
+async function trSafe(texts){
+  const keep=[];
+  const shield=t=>t.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+|https?:\/\/\S+|www\.\S+/g,m=>`[#${keep.push(m)-1}]`);
+  const unshield=t=>t.replace(/\[\s*#\s*(\d+)\s*\]/g,(m,i)=>keep[+i]??m)
+    .replace(/\b(this|the|each|said|that|per|a|one) batch(es)?\b/gi,(m,w,pl)=>`${w} lot${pl?'s':''}`)
+    .replace(/\bbatch(es)? (\d+)/gi,(m,pl,d)=>`Lot${pl?'s':''} ${d}`);
+  const out=await trMany(texts.map(t=>t?shield(t):t));
+  const res=out.map(t=>t?unshield(t):t);res.failed=out.failed;
+  return res;
+}
+
+function renderDetails(r,box,n){
+  box.textContent='';
+  const sec=t=>box.appendChild(el('h3',null,t));
+
+  // What is being bought
+  sec('What they want to buy');
+  const desc=[n.desc,n.note].filter(s=>s&&s.trim()&&![r.objet?.trim(),r.objet_en?.trim()].includes(s.trim())).join('\n\n');
+  box.append(longText(desc||n.title||r.objet||'No description given.'));
+  if(n.cpv.length){const w=el('div');w.style.marginTop='.4rem';n.cpv.forEach(c=>w.append(cpvTag(c)));box.append(w)}
+
+  // Key facts
+  const facts=[['Estimated value',n.value],['Maximum value',n.maxValue],['Contract duration',n.duration],
+    ['Location',n.place],['Number of lots',n.lots.length>1?String(n.lots.length):''],['Alternative offers (variants)',{allowed:'Allowed',required:'Required','not-allowed':'Not allowed'}[n.variants]||''],
+    ['Deadline',fmt(r.datelimitereponse)+' at '+new Date(r.datelimitereponse).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})]]
+    .filter(f=>f[1]);
+  if(facts.length){
+    sec('Key facts');const g=el('div','facts');
+    facts.forEach(([k,v])=>{const f=el('div','fact');f.append(el('small',null,k),el('b',null,v));g.append(f)});
+    box.append(g);
+  }
+
+  // Lots / items
+  const lots=n.lots.filter(l=>l.name||l.desc);
+  if(lots.length){
+    sec(lots.length>1?`Items / lots (${lots.length})`:'Item');
+    lots.forEach((l,i)=>{
+      const d=el('div','lot');
+      const title=l.name||l.desc.slice(0,120);
+      d.append(el('h4',null,(l.id&&!/^lot/i.test(title)?l.id+' – ':'')+title));
+      if(l.desc&&l.desc!==l.name)d.append(longText(l.desc));
+      if(l.note)d.append(el('p','note',l.note));
+      if(l.cpv.length){const w=el('div');l.cpv.forEach(c=>w.append(cpvTag(c)));d.append(w)}
+      const m=el('div','meta');
+      [['Quantity',l.qty],['Value',l.value],['Duration',l.duration],['Place',l.place]].forEach(([k,v])=>{if(v)m.append(el('span',null,`${k}: ${v}`))});
+      m.append(imgLink(title));
+      d.append(m);
+      if(lots.length>1&&l.criteria?.length)d.append(critList(l.criteria));
+      box.append(d);
+    });
+  }
+
+  // How bids are judged
+  if(n.criteria.length){sec('How bids are scored');box.append(critList(n.criteria))}
+
+  // Requirements
+  const sel=[...new Set(n.selection.map(s=>s.trim()))].filter(s=>!/^(see|refer|reference)\b.{0,15}(consultation|regulations|rules)/i.test(s)||s.length>80);
+  if(sel.length){sec('Supplier requirements');sel.slice(0,6).forEach(s=>box.append(longText(s)))}
+  if(n.extra?.length){sec('Additional information');n.extra.forEach(s=>box.append(longText(s)))}
+
+  // Contact
+  const c=n.contact;
+  if(c.name||c.email||c.phone){
+    sec('Contact');const p=el('p');
+    if(c.name)p.append(c.name+'  ');
+    if(c.email){const a=el('a',null,c.email);a.href='mailto:'+c.email;p.append(a,'  ')}
+    if(c.phone)p.append('☎ '+c.phone);
+    box.append(p);
+  }
+
+  // Documents
+  sec('Tender documents & specifications');
+  const docs=el('div','docs');
+  const add=(label,url,main)=>{const a=el('a',main?'main':null,label);a.href=url;a.target='_blank';a.rel='noopener';docs.append(a)};
+  n.docs.slice(0,3).forEach((u,i)=>add(i===0?'Open tender documents ↗':'Buyer platform ↗',u,i===0));
+  add('Official notice ↗',link(r));
+  add('Read notice in English ↗','https://translate.google.com/translate?sl=fr&tl=en&u='+encodeURIComponent(link(r)));
+  box.append(docs);
+  box.append(el('p','note','Full technical specifications (CCTP), price schedules and any product photos are in the tender documents on the buyer’s platform. You may need a free account there to download them.'));
+  box.append(el('p','note',n.translated?'Text translated automatically from French. Check the official notice for exact wording.':'Automatic translation is unavailable right now, so some text is shown in the original French.'));
+}
+
+function critList(list){
+  const w=el('div');
+  const name={price:'Price',quality:'Quality',cost:'Cost'};
+  list.forEach(c=>{
+    const row=el('div','crit');
+    const left=el('span',null,name[c.name]||c.name);
+    if(c.detail&&c.detail!==c.name){left.append(el('br'));left.append(el('small',null,c.detail))}
+    row.append(left);
+    if(c.weight)row.append(el('b',null,/%$/.test(c.weight)?c.weight:c.weight+'%'));
+    w.append(row);
+  });
+  return w;
+}
+
+/* ---------- Buyer platforms (where most small tenders are published) ----------
+   PLACE, the state platform, is read live. The other platforms block web pages, so
+   update_small_tenders.py downloads them into small_tenders_data.js (loaded above). */
+const PLACE_HOST='www.marches-publics.gouv.fr';
+const PLAT_NAMES={[PLACE_HOST]:'PLACE (state platform)'};
+const PROC_CODE_EN={MAPA:'Simplified procedure (MAPA)',AOO:'Open procedure',AOR:'Restricted procedure',PCN:'Competitive negotiated procedure',MN:'Negotiated procedure','SAD-A':'Dynamic purchasing system',SAD:'Dynamic purchasing system','AC-MS':'Framework call-off',DCO:'Competitive dialogue',CRES:'Restricted design contest',COUV:'Open design contest',AUT:'Other procedure'};
+const TYPE_CODE={Travaux:'TRAVAUX',Services:'SERVICES',Fournitures:'FOURNITURES'};
+const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const LOCAL=window.SMALL_TENDERS||null;
+let platAll=[],placeState='loading',kwTerms=[];
+if(LOCAL)Object.entries(LOCAL.platforms||{}).forEach(([h,v])=>PLAT_NAMES[h]=v.name);
+
+function prepPlat(p){
+  p._dl=Date.parse(p.deadline)||0;p._pub=Date.parse(p.published)||0;
+  p._text=norm([p.title,p.desc,p.buyer,p.entity,...(p.lots||[])].join(' '));
+  return p;
+}
+async function loadPlace(){
+  const res=await fetch(`https://${PLACE_HOST}/rssOnline.xml`);
+  if(!res.ok)throw new Error(res.status);
+  const xml=new DOMParser().parseFromString(await res.text(),'text/xml');
+  const out=[],now=Date.now(),iso=v=>{const d=Date.parse(v);return d?new Date(d).toISOString():''};
+  for(const it of xml.querySelectorAll('item')){
+    const cats={};
+    it.querySelectorAll('category').forEach(c=>(cats[c.getAttribute('domain')]??=[]).push(c.textContent.trim()));
+    const one=k=>(cats[k]||[''])[0];
+    if(one('Avis')!=='AAPC')continue; // calls for tenders only
+    const dl=iso(one('DateLimite')||one('ClosureDate'));
+    if(!(Date.parse(dl)>now))continue;
+    out.push({src:PLACE_HOST,url:it.querySelector('link')?.textContent.trim()||'',
+      title:one('Titre')||it.querySelector('title')?.textContent.trim()||'',desc:one('Objet'),
+      buyer:one('Organisme_nom'),entity:one('EntiteAchat'),proc:one('Procedure'),deadline:dl,
+      published:iso(one('DateOuverture')||it.querySelector('pubDate')?.textContent),cat:one('Category'),
+      deps:one('LieuxExecution').split(',').map(x=>x.trim()).filter(Boolean),pc:one('Organisme_code_postal'),
+      cpv:(cats.cpv||[]).filter(Boolean),lots:(cats.Lot||[]).filter(Boolean)});
+  }
+  return out;
+}
+async function loadBoampTitles(){ // to hide platform tenders that BOAMP already lists
+  const p=new URLSearchParams({where:"nature='APPEL_OFFRE' and datelimitereponse>now()",select:'objet'});
+  const res=await fetch(API.replace(/\/records$/,'/exports/json')+'?'+p);
+  if(!res.ok)throw new Error(res.status);
+  const set=new Set();
+  (await res.json()).forEach(r=>{const n=norm(r.objet);if(n){set.add(n);set.add('~'+n.slice(0,50))}});
+  return set;
+}
+const platReady=(async()=>{
+  const [place,titles]=await Promise.allSettled([loadPlace(),loadBoampTitles()]);
+  placeState=place.status==='fulfilled'?place.value.length:'failed';
+  const now=Date.now();
+  platAll=[...(place.value||[]),...(LOCAL?.items||[])].map(prepPlat).filter(p=>p._dl>now);
+  if(titles.status==='fulfilled'){const t=titles.value;platAll.forEach(p=>{const n=norm(p.title);p._dup=n.length>=25&&(t.has(n)||(n.length>=50&&t.has('~'+n.slice(0,50))))})}
+  showSourceNote();
+})();
+
+function showSourceNote(){
+  const n=$('srcnote');n.textContent='';
+  const local=(LOCAL?.items||[]).filter(p=>Date.parse(p.deadline)>Date.now()).length;
+  const bits=['Sources: BOAMP (live)'];
+  bits.push(placeState==='loading'?'PLACE state platform (loading…)':placeState==='failed'?'PLACE state platform (unavailable right now)':`PLACE state platform (live, ${placeState.toLocaleString('en-GB')} open)`);
+  if(LOCAL){
+    const age=(Date.now()-Date.parse(LOCAL.updated))/864e5;
+    const when=age<1?'today':age<2?'yesterday':`${Math.floor(age)} days ago`;
+    bits.push(`${Object.keys(LOCAL.platforms||{}).length} regional & local platforms (${local.toLocaleString('en-GB')} open, updated ${when})`);
+    n.append(bits.join(' · ')+'.');
+    if(age>=3)n.append(el('b',null,' Platform data is getting old: double-click “Update small tenders.bat” to refresh it.'));
+  }else{
+    n.append(bits.join(' · ')+'. ');
+    n.append(el('b',null,'To add 20 more regional platforms (about 1,100 extra tenders), double-click “Update small tenders.bat” in this folder, then reload this page.'));
+  }
+}
+showSourceNote();
+
+const STOP=new Set('de des du la le les et en pour sur aux au divers diverses travaux materiel materiels fourniture fournitures prestations prestation exploitation entretien articles produits'.split(' '));
+function catMatcher(cat){ // platform tenders have no BOAMP category, so match the category's words in the text
+  const g=CAT_GROUPS.get(cat);if(!g)return()=>false;
+  const sets=g.fr.map(f=>norm(f.replace(/\(.*?\)/g,' ')).split(' ').filter(w=>w.length>=3&&!STOP.has(w)).map(w=>w.slice(0,6))).filter(a=>a.length);
+  return p=>sets.some(ws=>ws.every(w=>p._text.includes(w)));
+}
+function inDep(p,dep){
+  if(p.deps.includes(dep))return true;
+  if(p.deps.some(d=>d!=='FR'))return false;
+  const pc=p.pc||'';
+  return dep.length===3?pc.startsWith(dep):/^2[AB]$/.test(dep)?pc.startsWith('20'):pc.slice(0,2)===dep;
+}
+function filterPlat(src){
+  const now=Date.now(),type=$('type').value,dep=$('dep').value,cat=$('cat').value;
+  const terms=kwTerms.map(norm).filter(Boolean),catOk=cat?catMatcher(cat):null;
+  const val=$('val').value;
+  const out=platAll.filter(p=>p._dl>now&&(src==='platforms'||!p._dup)&&(!val||platBand(p)===val)
+    &&(!days||p._dl<=now+days*864e5)&&(!type||TYPE_CODE[p.cat]===type)&&(!dep||inDep(p,dep))
+    &&(!terms.length||terms.some(t=>p._text.includes(t)))&&(!catOk||catOk(p)));
+  return out.sort((a,b)=>byDeadline()?a._dl-b._dl:b._pub-a._pub);
+}
+// Platform feeds give no value: simplified procedures (MAPA) that are not in BOAMP are mostly under €90k,
+// formal procedures (open, restricted, negotiated, dialogue) are used above the EU threshold.
+const platBand=p=>p.proc==='MAPA'?'small':/^(AOO|AOR|PCN|DCO|CRES|COUV|SAD|SAD-A)$/.test(p.proc)?'large':'';
+const VAL_LABEL={small:'under €90k',medium:'€90k–EU threshold',large:'above EU threshold'};
+const BAND_OF={MAPA:'small',FNS:'medium',JOUE:'large'};
+const compact=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR',notation:'compact',maximumFractionDigits:1}).format(n);
+const byDeadline=()=>$('sort').value.startsWith('datelimitereponse');
+
+function badgeFor(ms){
+  const left=Math.ceil((ms-Date.now())/864e5);
+  return el('span','badge '+(left<=7?'b-red':left<=14?'b-amber':'b-green'),left<=0?'Closes today':left===1?'1 day left':`${left} days left`);
+}
+function platCard(p){
+  const c=el('article','card');
+  const h=el('h2');const a=el('a',null,p.title_en||p.title||'Untitled tender');
+  a.href=p.url;a.target='_blank';a.rel='noopener';h.append(a);
+  const top=el('div','top');top.append(h,badgeFor(p._dl));
+  const buyer=el('p','buyer',p.entity&&norm(p.entity)!==norm(p.buyer)?`${p.entity} · ${p.buyer}`:(p.buyer||p.entity||'Buyer not given'));
+  const tags=el('div','tags');
+  tags.append(el('span','tag val',platBand(p)?`Value: likely ${VAL_LABEL[platBand(p)]}`:'Value: not published'));
+  if(p.proc==='MAPA')tags.append(el('span','tag small','Small tender'));
+  [TYPE_EN[p.cat]||p.cat,...p.deps.filter(d=>d!=='FR').slice(0,4).map(d=>depName[d]?`${d} ${depName[d]}`:`Dept ${d}`),p.deps.includes('FR')?'All of France':'']
+    .filter(Boolean).forEach(t=>tags.append(el('span','tag',t)));
+  tags.append(el('span','tag srcp','Source: '+(PLAT_NAMES[p.src]||p.src)));
+  const foot=el('div','foot');
+  foot.append(el('span',null,`Deadline ${fmt(p.deadline)} · Published ${fmt(p.published)}${PROC_CODE_EN[p.proc]?' · '+PROC_CODE_EN[p.proc]:''}`));
+  const acts=el('div','acts');
+  const db=el('button','dbtn','Details ▾');db.type='button';db.setAttribute('aria-expanded','false');
+  const v=el('a',null,'Open tender ↗');v.href=p.url;v.target='_blank';v.rel='noopener';
+  const sb=supplierButton('p',p),qb=qualButton('p',p);
+  acts.append(db,qb.btn,sb.btn,v);foot.append(acts);
+  const ql=el('div','qline');p._qline=ql;fillQline('p',p);
+  const box=el('div','details');box.hidden=true;
+  db.onclick=()=>{
+    const open=box.hidden;box.hidden=!open;
+    db.setAttribute('aria-expanded',open);db.textContent=open?'Hide details ▴':'Details ▾';
+    if(open&&!box.dataset.loaded)showPlatDetails(p,box);
+  };
+  c.append(top,buyer,tags,ql,foot,box,qb.box,sb.box);
+  return c;
+}
+function platTr(p){ // description + lots in English, translated once
+  if(!p._tr)p._tr=trSafe([p.desc||'',...p.lots]).then(o=>{if(o.failed)p._tr=null;return o});
+  return p._tr;
+}
+async function showPlatDetails(p,box){
+  box.textContent='';box.append(el('div','skel'));
+  const out=await platTr(p);
+  const desc=out[0],lots=out.slice(1);
+  box.textContent='';box.dataset.loaded='1';
+  const sec=t=>box.appendChild(el('h3',null,t));
+  sec('What they want to buy');
+  box.append(longText(desc&&norm(desc)!==norm(p.title_en)?desc:(p.title_en||p.title)));
+  if(p.cpv.length){const w=el('div');w.style.marginTop='.4rem';p.cpv.forEach(c=>w.append(cpvTag(c)));box.append(w)}
+  sec('Key facts');const g=el('div','facts');
+  [['Buyer',p.buyer],['Buying entity',p.entity&&p.entity!==p.buyer?p.entity:''],['Procedure',PROC_CODE_EN[p.proc]||p.proc],
+   ['Contract type',TYPE_EN[p.cat]||p.cat],['Location',p.deps.map(d=>d==='FR'?'All of France':depName[d]?`${d} ${depName[d]}`:d).join(', ')],
+   ['Number of lots',lots.length>1?String(lots.length):''],
+   ['Deadline',fmt(p.deadline)+' at '+new Date(p.deadline).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})],
+   ['Published on',PLAT_NAMES[p.src]||p.src]]
+   .filter(f=>f[1]).forEach(([k,v])=>{const f=el('div','fact');f.append(el('small',null,k),el('b',null,v));g.append(f)});
+  box.append(g);
+  sec(lots.length>1?`Items / lots (${lots.length})`:'Item');
+  (lots.length?lots:[p.title_en||p.title]).forEach(l=>{
+    const d=el('div','lot');d.append(el('h4',null,l));
+    const m=el('div','meta');m.append(imgLink(l));d.append(m);box.append(d);
+  });
+  sec('Tender documents & specifications');
+  const docs=el('div','docs');
+  const a=el('a','main','Open tender & download documents ↗');a.href=p.url;a.target='_blank';a.rel='noopener';docs.append(a);
+  box.append(docs);
+  box.append(el('p','note','This tender comes straight from the buyer’s platform. The full specifications, price schedule and any photos are in the documents there; you may need a free account to download them.'));
+  box.append(el('p','note',out.failed?'Automatic translation is unavailable right now, so some text is shown in the original French.':'Text translated automatically from French. Check the original tender for exact wording.'));
+}
+
+/* ---------- Find suppliers in India & China ----------
+   Marketplaces have no open API a web page may call, so this builds product search terms
+   from the tender and opens the supplier sites' own search pages, plus a ready quote request. */
+const MARKETS={
+  india:{flag:'🇮🇳',name:'India',sites:[
+    ['IndiaMART',q=>'https://dir.indiamart.com/search.mp?ss='+encodeURIComponent(q)],
+    ['TradeIndia',q=>'https://www.tradeindia.com/search.html?keyword='+encodeURIComponent(q)],
+    ['ExportersIndia',q=>'https://www.exportersindia.com/search.php?srch_catg_ty=prod&term='+encodeURIComponent(q)],
+    ['Google: Indian manufacturers',q=>'https://www.google.com/search?q='+encodeURIComponent(`${q} manufacturer exporter India`)]]},
+  china:{flag:'🇨🇳',name:'China',sites:[
+    ['Alibaba',q=>'https://www.alibaba.com/trade/search?SearchText='+encodeURIComponent(q)],
+    ['Made-in-China',q=>'https://www.made-in-china.com/productdirectory.do?subaction=hunt&style=b&mode=and&code=0&comProvince=nolimit&order=0&isOpenCorrection=1&org=top&word='+encodeURIComponent(q)],
+    ['Global Sources',q=>'https://www.globalsources.com/searchList/products?keyWord='+encodeURIComponent(q)],
+    ['DHgate (small quantities)',q=>'https://www.dhgate.com/wholesale/search.do?searchkey='+encodeURIComponent(q)],
+    ['Google: Chinese manufacturers',q=>'https://www.google.com/search?q='+encodeURIComponent(`${q} manufacturer factory China`)]]}
+};
+function cleanTerm(s){ // "Lot 2 - Supply of office chairs for the town hall" -> "office chairs"
+  let t=(s||'').replace(/\s+/g,' ').trim();
+  t=t.replace(/^\s*(lot|batch)\s*(n[°o.]*)?\s*\d+\s*[-:–.)]*\s*/i,'');
+  t=t.replace(/^(framework agreement|framework contract|contract|public contract|market|tender|consultation)\s+(for|of|relating to)\s+(the\s+)?/i,'');
+  t=t.replace(/^(the\s+)?(supply|supplies|purchase|purchasing|acquisition|provision|delivery|rental|leasing|procurement|replacement|installation|renewal)((\s*,\s*|\s+(and|&)\s+)(delivery|installation|maintenance|supply|implementation|commissioning|assembly))*\s+(of|for)\s+(the\s+|new\s+)?/i,'');
+  t=t.replace(/\(.*?\)/g,' ').replace(/\s+/g,' ');
+  t=t.split(/\s+(?:for|intended for|on behalf of|within|as part of|located|in the|at the|to the)\s+/i)[0];
+  t=t.replace(/[\s–\-,;:./]+$/,'').trim();
+  return t.split(' ').slice(0,7).join(' ');
+}
+function supplierButton(kind,r){
+  const btn=el('button','sbtn','Find suppliers');btn.type='button';btn.setAttribute('aria-expanded','false');
+  btn.title='Search Indian and Chinese suppliers for the products in this tender';
+  const box=el('div','supbox');box.hidden=true;
+  btn.onclick=()=>{
+    const open=box.hidden;box.hidden=!open;btn.setAttribute('aria-expanded',open);
+    if(open&&!box.dataset.loaded)showSuppliers(kind,r,box);
+  };
+  return{btn,box};
+}
+async function showSuppliers(kind,r,box){
+  box.textContent='';box.append(el('div','skel'));
+  // Gather the products (lot names) in English
+  let names=[],qty={},type,deadline,place,title;
+  try{
+    if(kind==='b'){
+      const n=await getNotice(r);
+      n.lots.forEach(l=>{const nm=l.name||l.desc;if(nm){names.push(nm);if(l.qty)qty[nm]=l.qty}});
+      type=list(r.type_marche_facette)[0];deadline=r.datelimitereponse;title=r.objet_en||n.title||r.objet;
+      place=list(r.code_departement).map(d=>depName[d]).filter(Boolean).join(', ')||n.place;
+    }else{
+      const out=await platTr(r);
+      names=out.slice(1);type=r.cat;deadline=r.deadline;title=r.title_en||r.title;
+      place=r.deps.map(d=>d==='FR'?'':depName[d]).filter(Boolean).join(', ');
+    }
+  }catch(e){title=kind==='b'?(r.objet_en||r.objet):(r.title_en||r.title);type=kind==='b'?list(r.type_marche_facette)[0]:r.cat;deadline=kind==='b'?r.datelimitereponse:r.deadline}
+  if(!names.length){ // no named lots: use the "Lot N°1 …" part of the title if there is one
+    const m=(title||'').match(/\blot\s*n?[°o.]*\s*\d+\s*[-:–.]?\s*(.{4,})$/i);
+    names=[m?m[1]:title];
+  }
+  if(kind==='b')names.push(...new Set(list(r.descripteur_libelle).map(catEn))); // BOAMP categories make clean product terms
+  const products=[...new Map(names.map(n=>[cleanTerm(n).toLowerCase(),{term:cleanTerm(n),full:n}])).values()].filter(x=>x.term).slice(0,12);
+  const useful=products.filter(x=>x.term.length>=4&&!/\b(see|refer|rc|cctp|dce|lots?)\b|^\d|^(lot|item|part|category)\s*\w{0,3}$/i.test(x.term));
+  if(useful.length){products.length=0;products.push(...useful.slice(0,10))}
+  box.textContent='';box.dataset.loaded='1';
+  const sec=t=>box.appendChild(el('h3',null,t));
+
+  sec('Find suppliers in India & China');
+  if(type&&!/^fourniture/i.test(type))box.append(el('p','note',`This is a ${(TYPE_EN[type]||type).toLowerCase()} tender, not a pure supply contract. Sourcing products only helps if materials or equipment are part of the job.`));
+  if(products.length>1){
+    box.append(el('p','note','Products in this tender (pick one):'));
+    const chips=el('div','prodchips');
+    products.forEach((x,i)=>{const b=el('button',null,x.term);b.type='button';b.title=x.full;b.setAttribute('aria-pressed',i===0);
+      b.onclick=()=>{chips.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===b));input.value=x.term;update()};chips.append(b)});
+    box.append(chips);
+  }
+  const lab=el('label',null,'Search term (edit to make it more precise, e.g. add size, material or standard)');
+  const row=el('div','term');const input=el('input');input.value=products[0]?.term||'';input.setAttribute('aria-label','Product search term');
+  row.append(input);lab.append(row);box.append(lab);
+
+  const grid=el('div','markets');const anchors=[];
+  Object.values(MARKETS).forEach(m=>{
+    const c=el('div','market');c.append(el('b',null,`Suppliers in ${m.name}`));
+    m.sites.forEach(([name,url])=>{const a=el('a',null,name+' ↗');a.target='_blank';a.rel='noopener';anchors.push([a,url]);c.append(a)});
+    grid.append(c);
+  });
+  box.append(grid);
+
+  // Quote request (RFQ) to send to suppliers
+  sec('Request a quote');
+  box.append(el('p','note','Send this to the suppliers you shortlist (most sites have a “Contact supplier” or “Get quote” button). Add the quantities and specifications from the tender documents.'));
+  const ta=el('textarea','rfq');ta.setAttribute('aria-label','Quote request message');
+  const copy=el('button',null,'Copy message');copy.type='button';copy.style.marginTop='.4rem';
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand('copy')}copy.textContent='Copied ✓';setTimeout(()=>copy.textContent='Copy message',1800)};
+  box.append(ta,copy);
+
+  sec('Before you buy');
+  const tips=el('ul','tips');
+  [['Read the specifications first. ','The technical spec (CCTP) in the tender documents says exactly what is accepted; quote only products that match it.'],
+   ['EU rules apply. ','Ask for CE marking where required, EN/NF standard certificates, test reports and REACH/RoHS compliance for chemicals and electronics.'],
+   ['Work out the landed cost. ','Add freight (sea: about 30–45 days from China or India), EU import duty, 20% French VAT and any EU anti-dumping duty on Chinese goods. Check rates in the '],
+   ['Check the timing. ','Production plus shipping must fit the delivery dates in the tender.'],
+   ['Verify suppliers. ','Prefer Alibaba Verified / Trade Assurance, Made-in-China Audited Suppliers or IndiaMART TrustSEAL members, and order samples before you bid.'],
+   ['Serve the French buyer. ','Bids, invoices (in euros) and manuals are usually expected in French, and buyers often require after-sales support in France.']]
+   .forEach(([b,t],i)=>{const li=el('li');li.append(el('b',null,b),t);
+     if(i===2){const a=el('a',null,'EU TARIC database ↗');a.href='https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp?Lang=en';a.target='_blank';a.rel='noopener';li.append(a,'.')}
+     tips.append(li)});
+  box.append(tips);
+
+  const dl=new Date(deadline),quoteBy=new Date(Math.max(Date.now()+2*864e5,dl-7*864e5));
+  function update(){
+    const q=input.value.trim()||title;
+    anchors.forEach(([a,url])=>a.href=url(q));
+    const p=products.find(x=>x.term===input.value.trim());
+    ta.value=`Subject: Quotation request – ${q} – delivery to France
+
+Hello,
+
+We are preparing a bid for a public tender in France and are looking for a reliable supplier of:
+
+  • ${q}${p&&qty[p.full]?`\n  • Estimated quantity: ${qty[p.full]}`:'\n  • Quantity: [add from the tender documents]'}
+  • Specifications: [add key specifications / standards from the tender documents]
+
+Please send us:
+  1. Unit price, with price breaks by quantity (EXW or FOB, and DDP France if possible)
+  2. Minimum order quantity
+  3. Production and shipping lead time
+  4. Certifications (CE marking, EN standards, ISO), datasheets and product photos
+  5. Warranty and after-sales terms
+  6. Sample availability and cost
+
+Delivery location: ${place?place+', ':''}France.
+The tender closes on ${fmt(deadline)}, so we would appreciate your quotation by ${fmt(quoteBy)}.
+
+Thank you, and best regards,
+[Your name]
+[Your company, address, phone, email]`;
+  }
+  input.oninput=()=>{box.querySelectorAll('.prodchips button').forEach(c=>c.setAttribute('aria-pressed',c.textContent===input.value.trim()));update()};
+  update();
+}
+
+/* ---------- Supplier qualification: what a company needs to be allowed to bid ---------- */
+const SLC={'slc-suit-reg-prof':'Registration in a professional register','slc-suit-reg-trade':'Registration in a trade register','slc-suit-auth-mbrshp':'Specific authorisation or membership',
+  'slc-suit-other':'Professional suitability','slc-stand-to-gen':'General yearly turnover','slc-stand-to-avg':'Average yearly turnover','slc-stand-to-spec':'Turnover in this business area',
+  'slc-stand-ins':'Professional risk insurance','slc-stand-ratio':'Financial ratios','slc-stand-fin-ratio':'Financial ratios','slc-stand-other':'Financial standing',
+  'slc-abil-ref-work':'References for similar works','slc-abil-ref-services':'References for similar services','slc-abil-ref-supply':'References for similar supplies',
+  'slc-abil-staff-qual':'Staff qualifications','slc-abil-staff-yrly-avg-mp':'Average yearly workforce','slc-abil-staff-yrly-no-mgmt':'Number of managers',
+  'slc-abil-facil-tools':'Tools, plant and equipment','slc-abil-mgmt-env':'Environmental management','slc-abil-subc':'Planned subcontracting',
+  'slc-abil-qual-ctrl':'Quality control','slc-abil-cert-qual':'Quality certificates','slc-abil-cert-env':'Environmental certificates',
+  'slc-abil-samp':'Samples, descriptions or photos of products','slc-abil-chk':'Checks of production capacity','slc-abil-supply-chain':'Supply chain management',
+  'slc-abil-techn-cap':'Technical capacity','slc-abil-other':'Technical & professional ability'};
+const SLC_GROUP=[['slc-suit','Professional suitability'],['slc-stand','Financial standing'],['slc-abil','Technical & professional ability']];
+
+function qualFromRaw(raw){
+  const d=JSON.parse(raw);
+  const q={value:'',reserved:'',items:[],codes:new Set(),inDocs:false,espd:false,cv:false,guarantee:false,legalForm:'',certs:[],turnover:'',visit:false,samples:false,refs:false,insurance:false,cpv:[]};
+  if(d.EFORMS){
+    const cn=Object.values(d.EFORMS)[0];
+    deep(cn,'cbc:TendererRequirementTypeCode').map(T).forEach(c=>q.codes.add(c));
+    deep(cn,'efac:SelectionCriteria').forEach(x=>q.items.push({code:T(x['cbc:TendererRequirementTypeCode']),desc:T(x['cbc:Description'])}));
+    q.reserved=[...q.codes].find(c=>/^res-(ws|pub-ser)$/.test(c))||'';
+    q.inDocs=q.codes.has('epo-procurement-document');
+    q.espd=q.codes.has('epo-sub-espd');
+    q.cv=deep(cn,'cbc:RequiredCurriculaCode').map(T).includes('t-requ');
+    q.guarantee=deep(cn,'cbc:GuaranteeTypeCode').map(T).includes('true');
+    q.legalForm=first(cn,'cbc:CompanyLegalForm');
+    q.cpv=cpvCodes(cn);
+    const pp=cn['cac:ProcurementProject']||{};
+    const amt=deep(pp,'cbc:EstimatedOverallContractAmount')[0],max=deep(pp,'efbc:FrameworkMaximumAmount')[0];
+    const lotSum=deep(arr(cn['cac:ProcurementProjectLot']),'cbc:EstimatedOverallContractAmount').reduce((s,x)=>s+(+T(x)||0),0);
+    const v=+T(amt)||lotSum||0,mx=+T(max)||0;
+    q.value=v>0?compact(v):mx>0?compact(mx)+' max':'';
+  }else{ // FNSimple, MAPA, DSP formats
+    const add=(code,keys)=>keys.forEach(k=>deep(d,k).map(T).filter(x=>x.trim()&&!/^(se )?r[ée]f[ée]rer|^voir\b|^cf\b/i.test(x.trim())).forEach(desc=>q.items.push({code,desc})));
+    add('slc-suit-other',['capaciteExercice','situationPropre']);
+    add('slc-stand-other',['capaciteEcoFin','capaEcoFiInfo','capaEcoFiMin']);
+    add('slc-abil-other',['capaciteTech','capaTechInfo','capaTechMin']);
+    q.cpv=cpvCodes(d);q.inDocs=true;
+    const v=deep(d,'valeurEstimee')[0]||deep(d,'estimationValeurTotal')[0];
+    if(v){const n=+T(v.valeur),lo=+T(v.fourchette?.valeurBasse),hi=+T(v.fourchette?.valeurHaute);
+      q.value=n>0?compact(n):(lo>0&&hi>0)?`${compact(lo)}–${compact(hi)}`:hi>0?compact(hi)+' max':''}
+  }
+  q.items=[...new Map(q.items.map(i=>[i.code+'|'+i.desc.trim(),i])).values()]; // same criteria repeated for each lot
+  q.codes.forEach(c=>{if(/^slc-/.test(c)&&!q.items.some(i=>i.code===c))q.items.push({code:c,desc:''})});
+  // Signals found in the French text of the notice
+  const txt=raw.replace(/\\[nrt]/g,' ');
+  const NUM='(\\d{1,3}(?:[ .\\u00a0\\u202f]\\d{3})+|\\d+(?:[.,]\\d+)?\\s*(?:k|m|millions?)?)\\s*(?:€|euros?|eur\\b|k€|m€)';
+  const m=txt.match(new RegExp(`chiffre d['’]affaires[^"]{0,160}?(?:minimum|minimal|au moins|sup[ée]rieur|>=|≥)[^"]{0,60}?${NUM}`,'i'))
+        ||txt.match(new RegExp(`(?:minimum|minimal|au moins)[^"]{0,40}chiffre d['’]affaires[^"]{0,80}?${NUM}`,'i'));
+  if(m){const x=m[1],mult=/m/i.test(x)?1e6:/k/i.test(x)?1e3:1,num=parseFloat(x.replace(/[ .\u00a0\u202f](?=\d{3})/g,'').replace(',','.'));if(num)q.turnover=money(num*mult)}
+  q.certs=[...new Set((txt.match(/\b(ISO ?(?:9001|14001|45001|27001|50001|22000|13485)|Qualibat|FNTP|Qualifelec|Qualipaysage|OPQIBI|OPQCM|OPQTECC|MASE|RGE|Ecolabel|FSC|PEFC|NF ?EN ?\d{3,5}(?:-\d+)?)\b/gi)||[])
+    .map(c=>c.replace(/\s+/g,' ').replace(/^iso ?/i,'ISO ').replace(/^nf ?en ?/i,'NF EN ').replace(/^[a-z]+$/i,w=>({qualibat:'Qualibat',qualifelec:'Qualifelec',qualipaysage:'Qualipaysage',ecolabel:'Ecolabel'})[w.toLowerCase()]||w.toUpperCase())))];
+  q.visit=/visite[^"]{0,80}obligatoire|obligatoire[^"]{0,40}visite/i.test(txt);
+  q.samples=/[ée]chantillons?/i.test(txt)&&!/sans [ée]chantillon|aucun [ée]chantillon/i.test(txt);
+  q.insurance=q.codes.has('slc-stand-ins')||/attestation d['’]assurance|assurance[^"]{0,40}(responsabilit|d[ée]cennale)/i.test(txt);
+  q.refs=q.items.some(i=>/^slc-abil-ref/.test(i.code))||/r[ée]f[ée]rences?[^"]{0,80}(similaires|ann[ée]es|trois derni|3 derni)/i.test(txt);
+  return q;
+}
+function qualChips(q){
+  const c=[];
+  if(q.reserved)c.push([q.reserved==='res-ws'?'Reserved: sheltered workshops only':'Reserved: social-mission organisations only','q-red']);
+  if(q.turnover)c.push([`Min. turnover ${q.turnover}`,'q-amber']);
+  else if([...q.codes].some(x=>/^slc-stand-to/.test(x)))c.push(['Turnover figures','']);
+  q.certs.slice(0,3).forEach(x=>c.push([x,'q-amber']));
+  if(q.visit)c.push(['Site visit required','q-amber']);
+  if(q.refs)c.push(['References','']);
+  if(q.insurance)c.push(['Insurance certificate','']);
+  if(q.cv)c.push(['Staff CVs','']);
+  if([...q.codes].some(x=>/^slc-abil-staff/.test(x)))c.push(['Workforce figures','']);
+  if(q.codes.has('slc-abil-facil-tools'))c.push(['Equipment list','']);
+  if(q.codes.has('slc-abil-mgmt-env'))c.push(['Environmental measures','']);
+  if(q.guarantee)c.push(['Financial guarantee','']);
+  if(q.samples)c.push(['Samples may be asked','']);
+  if(!c.length)c.push(q.inDocs?['Details in the tender rules (RC)','']:['No special requirements listed','q-green']);
+  return c;
+}
+function fillQline(kind,r){
+  const ql=r._qline;if(!ql)return;ql.textContent='';
+  ql.append(el('span','lbl','Supplier qualification:'));
+  if(kind==='p'){
+    if(r.proc==='MAPA')ql.append(el('span','qchip q-green','Simplified procedure: usually light requirements'));
+    ql.append(el('span','qchip','Details in the tender rules (RC)'));
+    return;
+  }
+  if(!r._qual){ql.append(el('span','qchip',r._qualFailed?'open “Qualification” for details':'checking…'));return}
+  const chips=qualChips(r._qual);
+  chips.slice(0,6).forEach(([t,cls])=>ql.append(el('span','qchip '+cls,t)));
+  if(chips.length>6)ql.append(el('span','qchip',`+${chips.length-6} more`));
+}
+async function loadQualifications(rs){ // one request for the whole page of tenders
+  const need=rs.filter(r=>!r._raw);
+  if(need.length){
+    try{
+      const ids=need.map(r=>`"${String(r.idweb).replace(/"/g,'')}"`).join(',');
+      const p=new URLSearchParams({select:'idweb,donnees',where:`idweb in (${ids})`,limit:100});
+      const res=await fetch(API+'?'+p);if(!res.ok)throw new Error(res.status);
+      const m=new Map((await res.json()).results.map(x=>[x.idweb,x.donnees]));
+      need.forEach(r=>{if(m.get(r.idweb))r._raw=m.get(r.idweb)});
+    }catch(e){}
+  }
+  rs.forEach(r=>{try{if(r._raw&&!r._qual)r._qual=qualFromRaw(r._raw)}catch(e){}if(!r._qual)r._qualFailed=true;fillQline('b',r);
+    if(r._qual?.value&&r._valTag)r._valTag.textContent='Est. value: '+r._qual.value});
+}
+function qualButton(kind,r){
+  const btn=el('button','qbtn','Qualification');btn.type='button';btn.setAttribute('aria-expanded','false');
+  btn.title='What a supplier needs to be allowed to bid';
+  const box=el('div','supbox');box.hidden=true;
+  btn.onclick=()=>{const open=box.hidden;box.hidden=!open;btn.setAttribute('aria-expanded',open);if(open&&!box.dataset.loaded)showQual(kind,r,box)};
+  return{btn,box};
+}
+async function showQual(kind,r,box){
+  box.textContent='';box.append(el('div','skel'));
+  let q=null,n=null,tr=[],failed=0;
+  if(kind==='b'){
+    try{n=await getNotice(r);if(!r._qual)r._qual=qualFromRaw(r._raw);q=r._qual;fillQline('b',r)}catch(e){}
+    if(q){const out=await trSafe([q.legalForm,...q.items.map(i=>i.desc)]);failed=out.failed;tr=out}
+  }
+  box.textContent='';box.dataset.loaded='1';
+  const sec=t=>box.appendChild(el('h3',null,t));
+  const ul=items=>{const u=el('ul','tips');items.forEach(x=>{const li=el('li');if(Array.isArray(x))li.append(el('b',null,x[0]),' '+x[1]);else li.append(x);u.append(li)});return u};
+
+  sec('Supplier qualification – what you need to bid');
+  const chipRow=el('div','qline');chipRow.style.marginTop='0';
+  (q?qualChips(q):kind==='p'&&r.proc==='MAPA'?[['Simplified procedure (MAPA)','q-green']]:[['Details in the tender rules (RC)','']])
+    .forEach(([t,cls])=>chipRow.append(el('span','qchip '+cls,t)));
+  box.append(chipRow);
+
+  sec('Can my company bid?');
+  const can=[];
+  if(q?.reserved)can.push(['Reserved contract.',q.reserved==='res-ws'?'Only sheltered workshops and organisations employing disabled or disadvantaged workers can bid.':'Only organisations with a public-service or social mission can bid.']);
+  else can.push(['Open to any company','that meets the requirements below. You can bid alone or with partners (a group of companies), and subcontract part of the work.']);
+  if(q&&tr[0])can.push(['Groups of companies:',tr[0]]);
+  can.push(['Companies from India or China:','non-EU companies can usually bid in France, but India and China are not in the WTO Government Procurement Agreement, so the buyer is not obliged to accept them. Bids and documents must be in French, and buyers often expect a French or EU contact for delivery and after-sales.']);
+  if(q?.cpv.some(c=>c.startsWith('33')))can.push(['Medical devices:','since 2025 an EU measure (International Procurement Instrument) excludes Chinese companies and products from EU medical-device tenders worth €5 million or more.']);
+  box.append(ul(can));
+
+  sec('Requirements in the notice');
+  if(q&&q.items.length){
+    SLC_GROUP.forEach(([pre,label])=>{
+      const its=q.items.map((it,i)=>({...it,desc:tr[i+1]||it.desc})).filter(it=>it.code.startsWith(pre));
+      if(!its.length)return;
+      const gh=el('p');gh.style.margin='.8rem 0 .2rem';gh.append(el('b',null,label));box.append(gh);
+      its.forEach(it=>{const d=el('div','qreq');d.append(el('b',null,SLC[it.code]||label));if(it.desc)d.append(longText(it.desc));box.append(d)});
+    });
+  }else box.append(el('p','note',kind==='p'?'This platform’s feed doesn’t include the qualification details. They are in the tender rules (RC – Règlement de la consultation) in the tender documents.':'The notice doesn’t list specific requirements here. They are in the tender rules (RC – Règlement de la consultation) in the tender documents.'));
+  const other=[];
+  if(q?.turnover)other.push(['Minimum turnover:',`${q.turnover} per year (found in the notice text, check the exact rule in the documents).`]);
+  if(q?.certs.length)other.push(['Certificates mentioned:',q.certs.join(', ')+'.']);
+  if(q?.visit)other.push(['Site visit:','a visit of the site is mandatory before bidding.']);
+  if(q?.cv)other.push(['Staff:','names and qualifications (CVs) of the staff doing the work must be given.']);
+  if(q?.guarantee)other.push(['Guarantee:','a financial guarantee or deposit is required.']);
+  if(q?.samples)other.push(['Samples:','the buyer may ask for product samples.']);
+  if(q?.espd)other.push(['ESPD:','the European Single Procurement Document (DUME in French) is accepted.']);
+  if(other.length){sec('Other conditions');box.append(ul(other))}
+
+  sec('Documents to prepare');
+  box.append(ul([
+    ['Application form:','the DUME (French version of the European Single Procurement Document, ESPD), or the DC1 (application letter) and DC2 (bidder declaration) forms.'],
+    ['Company registration:','an extract from your home-country company register (the equivalent of a French Kbis), with a French translation.'],
+    ['Tax and social security:','certificates that your taxes and social contributions are paid up (equivalents of the French tax and URSSAF certificates).'],
+    ['Insurance:','a current professional or product liability insurance certificate.'],
+    ['Finances:','turnover for the last 3 years, or financial statements.'],
+    ['References:','a list of similar contracts from the last 3 years (client, amount, date), ideally with completion certificates.'],
+    ['Product proof:','technical datasheets and certificates (CE marking, EN/NF standards, ISO) for what you will supply.'],
+    ['Bid:','the signed bid form (acte d’engagement / ATTRI1), the completed price schedule and the technical proposal, all in French.']]));
+
+  const docs=el('div','docs');
+  const url=kind==='b'?(n?.docs?.[0]||link(r)):r.url;
+  const a=el('a','main','Read the full rules in the tender documents ↗');a.href=url;a.target='_blank';a.rel='noopener';docs.append(a);
+  box.append(docs);
+  box.append(el('p','note',(q&&q.items.some(i=>i.desc)?(failed?'Translation unavailable right now, so some text is in French. ':'Requirements translated automatically from French. '):'')+'The tender rules (RC) are the legal reference: always check them before you bid.'));
+}
+
+function skeletons(n){for(let i=0;i<n;i++)$('list').append(el('div','skel'))}
+function clearSkeletons(){document.querySelectorAll('.skel').forEach(s=>s.remove())}
+
+function describe(){
+  const bits=[];
+  if($('kw').value.trim())bits.push(`“${$('kw').value.trim()}”`);
+  if($('cat').value)bits.push($('cat').value);
+  if($('type').value)bits.push($('type').selectedOptions[0].text.toLowerCase());
+  if($('dep').value)bits.push('in '+depName[$('dep').value]);
+  if(days)bits.push(`closing within ${days} days`);
+  if($('val').value)bits.push('value '+VAL_LABEL[$('val').value]);
+  if($('src').value)bits.push({boamp:'BOAMP only',platforms:'buyer platforms only'}[$('src').value]);
+  return bits.length?' for '+bits.join(', '):'';
+}
+
+let bTotal=0,platMatches=[],platShown=0,shown=[];
+async function search(fresh){
+  const id=++run;
+  const src=$('src').value,useB=src!=='platforms',useP=src!=='boamp';
+  $('more').hidden=true;
+  $('status').textContent='Searching…';
+  if(fresh){
+    rows=[];shown=[];platMatches=[];platShown=0;bTotal=0;
+    $('list').textContent='';$('csv').hidden=true;
+    ['kw','cat','type','dep','sort','src','val'].forEach(i=>store.set(i,$(i).value));store.set('days',days);
+  }
+  skeletons(fresh?3:2);
+  try{
+    if(fresh){
+      where=await buildWhere();if(id!==run)return;
+      if(useP){
+        if(placeState==='loading')$('status').textContent='Loading buyer platforms…';
+        await platReady;if(id!==run)return;
+        platMatches=filterPlat(src);
+      }
+    }
+    // Next page from BOAMP (sorted on the server)
+    let newB=[];
+    if(useB&&(fresh||rows.length<bTotal)){
+      const p=new URLSearchParams({select:FIELDS,where,order_by:$('sort').value,limit:50,offset:rows.length});
+      const res=await fetch(API+'?'+p);
+      if(!res.ok)throw new Error('server replied '+res.status);
+      const data=await res.json();
+      if(id!==run)return;
+      bTotal=data.total_count;newB=data.results;
+    }
+    // Platform tenders that fall inside this page's date range (or the next 50 once BOAMP is done)
+    const keyB=r=>Date.parse(byDeadline()?r.datelimitereponse:r.dateparution)||0;
+    const keyP=p=>byDeadline()?p._dl:p._pub;
+    const first=(x,y)=>byDeadline()?x<=y:x>=y;
+    const bMore=useB&&rows.length+newB.length<Math.min(bTotal,10000);
+    const lastKey=newB.length?keyB(newB[newB.length-1]):null;
+    let n=0;
+    if(lastKey!==null)while(platShown+n<platMatches.length&&first(keyP(platMatches[platShown+n]),lastKey))n++;
+    if(!bMore)n=Math.max(n,Math.min(50,platMatches.length-platShown));
+    const newP=platMatches.slice(platShown,platShown+n);
+    // English titles
+    $('status').textContent='Translating titles…';
+    try{
+      const en=await trLines([...newB.map(r=>r.objet||''),...newP.map(p=>p.title||'')]);
+      newB.forEach((r,i)=>{if(en[i]&&en[i]!==r.objet)r.objet_en=en[i]});
+      newP.forEach((p,i)=>{const t=en[newB.length+i];if(t&&t!==p.title)p.title_en=t});
+    }catch(e){}
+    if(id!==run)return;
+    const items=[...newB.map(r=>({k:'b',r,key:keyB(r)})),...newP.map(p=>({k:'p',r:p,key:keyP(p)}))]
+      .sort((x,y)=>byDeadline()?x.key-y.key:y.key-x.key);
+    clearSkeletons();
+    items.forEach(it=>$('list').append(it.k==='b'?card(it.r):platCard(it.r)));
+    rows.push(...newB);platShown+=newP.length;shown.push(...items);
+    loadQualifications(newB);
+    total=(useB?bTotal:0)+platMatches.length;
+    if(total){
+      $('status').innerHTML='';
+      const parts=[];
+      if(useB)parts.push(`${bTotal.toLocaleString('en-GB')} from BOAMP`);
+      if(useP)parts.push(`${platMatches.length.toLocaleString('en-GB')} from buyer platforms`);
+      $('status').append(el('strong',null,total.toLocaleString('en-GB')),` open tender${total>1?'s':''}${describe()}`,
+        useB&&useP?` (${parts.join(', ')})`:'',shown.length<total?` · showing ${shown.length}`:'');
+      if(useP&&$('cat').value&&platMatches.length)$('status').append(el('span',null,' · platform tenders are matched to the category by keyword'));
+      if(useP&&$('val').value&&platMatches.length)$('status').append(el('span',null,' · platforms publish no value, so their tenders are placed by procedure type'));
+    }else{
+      $('status').textContent='No results';
+      const e=el('div','empty');
+      e.append(el('b',null,'No open tenders match your search'),'Try a shorter keyword, another category, or clear some filters.');
+      $('list').append(e);
+    }
+    $('more').hidden=!(bMore||platShown<platMatches.length);
+  }catch(e){
+    if(id!==run)return;
+    clearSkeletons();
+    $('status').textContent='Something went wrong';
+    const box=el('div','err','We could not reach BOAMP. Check your internet connection and try again.');
+    const retry=el('button',null,'Try again');retry.type='button';
+    retry.onclick=()=>{box.remove();search(!shown.length)};
+    box.append(retry);$('list').append(box);
+    $('more').hidden=true;
+  }
+  $('csv').hidden=!shown.length;
+}
+
+// Events: search runs automatically when a filter changes
+$('form').onsubmit=e=>{e.preventDefault();search(true)};
+['cat','type','dep','sort','src','val'].forEach(i=>$(i).onchange=()=>search(true));
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{days=b.dataset.days;paintChips();search(true)});
+$('reset').onclick=()=>{$('kw').value='';$('cat').value='';$('type').value='';$('dep').value='';$('src').value='';$('val').value='';days='';paintChips();search(true)};
+$('more').onclick=()=>search(false);
+$('csv').onclick=()=>{
+  const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const out=[['Title (English)','Title (original French)','Buyer','Type','Category','Department','Procedure','Value','Small tender','Published','Deadline','Days left','Source','Link'],
+    ...shown.map(({k,r})=>k==='b'
+      ?[r.objet_en||r.objet,r.objet,r.nomacheteur,list(r.type_marche_facette).map(t=>TYPE_EN[t]||t).join('; '),[...new Set(list(r.descripteur_libelle).map(catEn))].join('; '),
+        list(r.code_departement).join('; '),procEn(r.procedure_libelle),r._qual?.value||VAL_LABEL[BAND_OF[r.famille]]||'',(r.type_procedure==='PROCEDURE_ADAPTE'||r.famille==='MAPA')?'Yes':'',r.dateparution,fmt(r.datelimitereponse),daysLeft(r),'BOAMP',link(r)]
+      :[r.title_en||r.title,r.title,r.entity||r.buyer,TYPE_EN[r.cat]||r.cat,'',r.deps.join('; '),PROC_CODE_EN[r.proc]||r.proc,platBand(r)?'likely '+VAL_LABEL[platBand(r)]:'',r.proc==='MAPA'?'Yes':'',
+        (r.published||'').slice(0,10),fmt(r.deadline),Math.ceil((r._dl-Date.now())/864e5),PLAT_NAMES[r.src]||r.src,r.url])];
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+out.map(x=>x.map(q).join(',')).join('\n')],{type:'text/csv'}));
+  a.download='french-tenders.csv';a.click();
+};
+
+// Show results straight away; wait briefly for categories if one was saved
+(async()=>{
+  if(store.get('cat')){await loadCategories();search(true)}
+  else{search(true);loadCategories()}
+})();
+</script>
+</body>
+</html>
